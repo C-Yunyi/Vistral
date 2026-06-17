@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.ipynb_checkpoints/
+
+# Environments
+.venv/
+env.sh
+.codex/
+
+# Experiment outputs & large artifacts (do NOT commit)
+runs/
+checkpoints/
+logs/
+wandb/
+*.pt
+*.pth
+*.safetensors
+*.ckpt
+
+# Data, caches, and generated media
+data/
+!data/demo/
+*.mp4
+*.npy
+*.npz
+*.log
+prompt_cache/
+pi3x_depth_cache/
+
+# OS / editor
+.DS_Store
+*.swp
