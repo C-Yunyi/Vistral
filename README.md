@@ -23,11 +23,10 @@ Then open `http://localhost:8000`.
 
 ## Naming
 
-The paper/project display name is **Vistral**; the GitHub code repository
-this page links to and cites is still `C-Yunyi/EgoStream` (unchanged, since
-renaming the repo is a separate decision left to you). If you rename the repo
-too, update the two `https://github.com/C-Yunyi/EgoStream` links and the
-BibTeX `url` field in `index.html`.
+The paper/project display name and the GitHub code repository are both now
+**Vistral** (`C-Yunyi/Vistral`) — repo renamed from the original `EgoStream`.
+GitHub keeps a redirect from the old name, but `index.html`'s two GitHub
+links and the BibTeX `url` field already point at the current name.
 
 ## Structure
 
