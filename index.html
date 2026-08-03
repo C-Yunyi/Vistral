@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Vistral: a warp-guided streaming exocentric-to-egocentric video synthesis system that treats a third-person video as persistent warped visual history, enabling long-horizon, drift-free, camera-controllable egocentric (fisheye) video generation from a single exo video." />
+  <meta name="theme-color" content="#0c0c0e" />
+  <title>Vistral — Warp-Guided Streaming Exo-to-Ego Video Synthesis</title>
+  <link rel="icon" href="./static/images/favicon.svg">
+  <link href="https://fonts.googleapis.com/css?family=Google+Sans|Noto+Sans|Castoro" rel="stylesheet">
+  <link rel="stylesheet" href="./static/css/index.css?v=18">
+</head>
+<body>
+
+<header class="hero" id="top">
+  <div class="hero-mosaic" id="heroMosaic" aria-hidden="true"></div>
+  <div class="hero-shade" aria-hidden="true"></div>
+  <nav class="top-nav" aria-label="Project navigation">
+    <div class="nav-links">
+      <a href="#method">Method</a>
+      <a href="#evaluation">Evaluation</a>
+      <a href="#gallery">Video Wall</a>
+      <a href="#bibtex">BibTeX</a>
+      <a class="source-link" href="https://github.com/C-Yunyi/EgoStream" target="_blank">GitHub</a>
+    </div>
+  </nav>
+  <div class="hero-content">
+    <div class="hero-copy">
+      <p class="hero-label">Yunyi Chen</p>
+      <p class="hero-affil">VITA Lab, EPFL</p>
+      <h1 class="wordmark">
+        <svg viewBox="0 40 600 185" role="img" aria-label="Vistral">
+          <!-- left icon: exocentric "eye" -->
+          <circle cx="20" cy="82" r="13" fill="none" stroke="#FF0000" stroke-width="4"/>
+          <circle cx="20" cy="82" r="5" fill="#FF0000"/>
+          <!-- warp arc + dot trail: both sampled from ONE cubic bezier, peak
+               pulled toward the 3/5 point (t=0..0.64 solid, t=0.7..0.94 as
+               5 dots); solid red throughout, no gradient -->
+          <path d="M 34 77 C 159.4 56.5, 257.8 52.4, 336.6 73.1" fill="none" stroke="#FF0000" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="358.2" cy="79.6" r="3.3" fill="#FF0000"/>
+          <circle cx="378.8" cy="87.4" r="3" fill="#FF0000" opacity="0.85"/>
+          <circle cx="398.5" cy="96.6" r="2.7" fill="#FF0000" opacity="0.68"/>
+          <circle cx="417.2" cy="107.3" r="2.4" fill="#FF0000" opacity="0.52"/>
+          <circle cx="435.0" cy="119.4" r="2.1" fill="#FF0000" opacity="0.36"/>
+          <!-- right icon: egocentric output (streaming play mark), centered
+               on the same curve's endpoint -->
+          <rect x="438" y="119" width="28" height="28" rx="6" fill="none" stroke="#FF0000" stroke-width="3.6"/>
+          <path d="M 447 127 L 461 133 L 447 140 Z" fill="#FF0000"/>
+          <!-- wordmark: bold red with motion-streak echoes -->
+          <g font-family="'Google Sans', 'Noto Sans', sans-serif" font-weight="900" font-size="118"
+             letter-spacing="-3" stroke="#FF0000" stroke-width="3" stroke-linejoin="round">
+            <text x="20" y="210" fill="#FF0000" opacity="0.18">Vistral</text>
+            <text x="35" y="210" fill="#FF0000" opacity="0.4">Vistral</text>
+            <text x="50" y="210" fill="#FF0000">Vistral</text>
+          </g>
+        </svg>
+      </h1>
+      <p class="hero-tagline">Warp-guided streaming exo-to-ego video synthesis.</p>
+      <p class="hero-description">
+        From a single third-person fisheye video, Vistral streams a long-horizon, drift-free
+        egocentric rollout — treating the exocentric view as a persistent, non-drifting warped
+        history rather than a static condition.
+      </p>
+      <div class="hero-actions">
+        <a class="primary-action" href="#gallery">Explore the video wall</a>
+        <a class="secondary-action" href="https://github.com/C-Yunyi/EgoStream" target="_blank">View code</a>
+      </div>
+      <dl class="hero-stats">
+        <div><dt>Sequences</dt><dd>33</dd></div>
+        <div><dt>Domains</dt><dd>2</dd></div>
+        <div><dt>Rollout</dt><dd>30&thinsp;s</dd></div>
+        <div><dt>Camera</dt><dd>Fisheye-native</dd></div>
+      </dl>
+    </div>
+  </div>
+</header>
+<div class="section-divider" aria-hidden="true"></div>
+
+<main>
+
+  <!-- =============== ABSTRACT =============== -->
+  <section class="section on-paper" id="abstract">
+    <div class="section-intro centered">
+      <div>
+        <p class="section-label">Abstract</p>
+        <h2>A free, non-drifting anchor for long-horizon exo&rarr;ego generation.</h2>
+      </div>
+    </div>
+    <div style="max-width:820px; margin:28px auto 0;">
+      <p>
+        Exo-to-ego translation promises immersive first-person understanding from third-person footage,
+        but the extreme viewpoint change and minimal overlap between the two views make long-horizon
+        generation hard: errors accumulate, drift sets in, and quality collapses.
+      </p>
+      <p>
+        <strong style="color:var(--ink)">Vistral</strong> treats the exocentric view as <em>persistent warped visual history</em>
+        instead of a static condition. We 3D-lift the exo video into a point cloud, rasterize it into the
+        target ego trajectory at every step, and inject it through a frozen diffusion model's history
+        pathway — turning the exo camera into a stable, non-drifting anchor for long-horizon,
+        camera-controllable generation with only a lightweight LoRA.
+      </p>
+      <p>
+        On Ego-Exo4D, Vistral beats four baselines (Exo2Ego-V, TrajectoryCrafter, Wan Fun Control, EgoX)
+        on per-frame fidelity in both Seen and Unseen scenarios, with substantially better long-horizon
+        stability than concatenation-based conditioning.
+      </p>
+    </div>
+  </section>
+
+<div class="section-divider" aria-hidden="true"></div>
+
+  <!-- =============== METHOD =============== -->
+  <section class="section on-paper" id="method">
+    <div class="section-intro">
+      <div>
+        <p class="section-label">Method</p>
+        <h2>One frozen backbone, warped history for control.</h2>
+      </div>
+      <p>
+        Vistral extends warp-as-history from same-scene camera control to the cross-view, long-horizon
+        exo-to-ego setting. Each chunk: (i) build a cross-view exo warp by 3D-lifting the exo video, (ii)
+        inject it as visibility-selected, target-aligned pseudo-history, (iii) generate autoregressively
+        with prior ego frames as temporal history. Only a lightweight LoRA is trained; the VAE and Helios
+        backbone stay frozen.
+      </p>
+    </div>
+
+    <ol class="pipeline" aria-label="Vistral pipeline">
+      <li><span class="pipeline-index">4.1</span><strong>Cross-view warp construction</strong><small>Pi3X predicts per-frame depth, intrinsics, and pose; we lift to a 3D point cloud and render it into each target ego camera with z-buffering.</small></li>
+      <li><span class="pipeline-index">4.2</span><strong>Warped pseudo-history</strong><small>Warp tokens share the target latent's RoPE index (not history); tokens with valid support below &tau;=0.1 are dropped.</small></li>
+      <li><span class="pipeline-index">4.3</span><strong>Streaming rollout</strong><small>Temporal history = a persistent <em>sink</em> chunk + recent frames, with its own history position embedding.</small></li>
+      <li><span class="pipeline-index">4.4</span><strong>Training</strong><small>Rank-128 LoRA on attn1/attn2 projections, flow-matching loss on noisy ego tokens only; recent-history frames are augmented.</small></li>
+    </ol>
+
+    <div class="two-col-callout">
+      <article>
+        <span class="callout-label">Temporal history H<sub>t</sub></span>
+        <p>Previously generated ego frames — a persistent <em>sink</em> chunk plus recent frames — give
+        temporal continuity with what's already been generated.</p>
+      </article>
+      <article>
+        <span class="callout-label">Exo warp H&#771;<sup>exo</sup><sub>t</sub> (ours)</span>
+        <p>The exo point cloud, re-rasterized into the target view at <em>every</em> chunk, re-anchors
+        generation to a static geometry instead of a shrinking window.</p>
+      </article>
+    </div>
+
+    <div class="content" style="margin-top:28px;">
+      <p>
+        Prior methods like EgoX instead concatenate the exo latent with the noisy ego latent at a fixed
+        position — effective for short clips, but unable to re-anchor frames generated far from that
+        window under autoregressive roll-out. Routing the exo view through the history pathway re-places
+        the anchor at every chunk instead, since it's re-rasterized from the fixed exo view each step.
+      </p>
+    </div>
+
+    <figure class="method-figure">
+      <img src="./static/figures/egostream_pipeline.jpg"
+           alt="Vistral pipeline: 3D-lift the exocentric video, rasterize along the target ego trajectory to get warped pseudo-history, then feed history tokens, visible warp tokens, and noisy video tokens into a frozen Helios AR video diffuser with LoRA.">
+      <figcaption>
+        <strong>Figure 1.</strong> Vistral 3D-lifts the exo video and rasterizes it along the target
+        trajectory as warped pseudo-history. A frozen Helios model takes history, warp, and noisy-target
+        tokens with shared position embeddings; only a LoRA is trained.
+      </figcaption>
+    </figure>
+  </section>
+
+<div class="section-divider" aria-hidden="true"></div>
+
+  <!-- =============== EVALUATION (real Table 1 + ablation + EgoX comparison) =============== -->
+  <section class="section on-paper" id="evaluation">
+    <div class="section-intro">
+      <div>
+        <p class="section-label">Evaluation</p>
+        <h2>30&thinsp;s streaming rollouts, evaluated against real GT.</h2>
+      </div>
+      <p>
+        Full 30&thinsp;s clips on Ego-Exo4D <strong style="color:var(--ink)">Seen</strong> (training scenes) and
+        <strong style="color:var(--ink)">Unseen</strong> (held-out scenes) splits. The first nine frames of each
+        clip are discarded before scoring to avoid leakage from the GT conditioning anchor.
+      </p>
+    </div>
+
+    <div class="results-table-wrap">
+      <table class="results-table">
+        <thead>
+          <tr>
+            <th rowspan="2">Method</th>
+            <th colspan="4">Image Criteria</th>
+            <th colspan="4">Video Criteria</th>
+          </tr>
+          <tr>
+            <th>PSNR&nbsp;&uarr;</th><th>SSIM&nbsp;&uarr;</th><th>LPIPS&nbsp;&darr;</th><th>CLIP-I&nbsp;&uarr;</th>
+            <th>FVD&nbsp;&darr;</th><th>Temp.&nbsp;Flicker&nbsp;&uarr;</th><th>Motion&nbsp;Smooth&nbsp;&uarr;</th><th>Dyn.&nbsp;Degree&nbsp;&uarr;</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="scenario-row"><td colspan="9">Seen Scenes</td></tr>
+          <tr><td>Exo2Ego-V</td><td>14.53</td><td>0.384</td><td>0.569</td><td>0.774</td><td>622.47</td><td>0.960</td><td>0.966</td><td><strong>0.985</strong></td></tr>
+          <tr><td>TrajectoryCrafter</td><td>13.05</td><td>0.375</td><td>0.606</td><td>0.780</td><td><u>546.09</u></td><td>0.960</td><td>0.980</td><td>0.947</td></tr>
+          <tr><td>Wan Fun Control</td><td>12.25</td><td>0.463</td><td>0.617</td><td>0.810</td><td>595.07</td><td><u>0.968</u></td><td>0.980</td><td>0.901</td></tr>
+          <tr><td>EgoX</td><td><u>16.05</u></td><td><strong>0.556</strong></td><td><u>0.498</u></td><td><strong>0.896</strong></td><td><strong>184.47</strong></td><td><strong>0.977</strong></td><td><strong>0.990</strong></td><td><u>0.974</u></td></tr>
+          <tr class="is-ours"><td>Vistral (Ours)</td><td><strong>16.30</strong></td><td><u>0.540</u></td><td><strong>0.479</strong></td><td><u>0.853</u></td><td>547.12</td><td>0.966</td><td><u>0.985</u></td><td>0.917</td></tr>
+          <tr class="scenario-row"><td colspan="9">Unseen Scenes</td></tr>
+          <tr><td>Exo2Ego-V</td><td>12.70</td><td>0.439</td><td>0.597</td><td>0.679</td><td>1283.50</td><td><u>0.971</u></td><td>0.976</td><td><u>0.978</u></td></tr>
+          <tr><td>TrajectoryCrafter</td><td>12.24</td><td>0.297</td><td>0.619</td><td>0.778</td><td>821.71</td><td>0.966</td><td>0.984</td><td>0.944</td></tr>
+          <tr><td>Wan Fun Control</td><td>13.59</td><td>0.439</td><td>0.604</td><td>0.799</td><td>968.78</td><td>0.971</td><td>0.985</td><td>0.944</td></tr>
+          <tr><td>EgoX</td><td><u>14.38</u></td><td><strong>0.457</strong></td><td><u>0.552</u></td><td><strong>0.877</strong></td><td><strong>440.64</strong></td><td><strong>0.981</strong></td><td><strong>0.992</strong></td><td><strong>0.989</strong></td></tr>
+          <tr class="is-ours"><td>Vistral (Ours)</td><td><strong>14.90</strong></td><td><u>0.440</u></td><td><strong>0.506</strong></td><td><u>0.852</u></td><td><u>539.26</u></td><td>0.968</td><td><u>0.988</u></td><td>0.860</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="table-note">
+      <strong style="color:var(--ink)">Table 1.</strong> Best per column in <strong>bold</strong>, second-best
+      <u>underlined</u>. Vistral leads on per-frame fidelity (PSNR, LPIPS) in both scenarios; EgoX — a
+      strong non-streaming, fixed-clip baseline — leads on FVD and Dynamic Degree.
+    </p>
+
+    <figure class="method-figure" style="border-top:0; padding-top:0;">
+      <img src="./static/figures/ablation_studies.jpg"
+           alt="Ablation grid: rows GT, Warp, Helios, Helios-1shot, No sink, Ours; columns t=0s to t=27s across a 30s bike-repair clip. Helios and Helios-1shot collapse into severe color drift and artifacts within seconds; No sink diverges later in the clip; Ours stays close to GT throughout.">
+      <figcaption>
+        <strong>Figure 2.</strong> Ablation over a 30&thinsp;s clip: GT, the warp prior, the base backbone
+        without fine-tuning (Helios), a one-shot variant (Helios-1shot), our model without sink /
+        recent-history augmentation (No sink), and the full model (Ours). Without streaming components,
+        generation drifts sharply within seconds; Ours stays close to GT throughout — confirming the sink
+        + recent-history augmentation is what suppresses autoregressive drift.
+      </figcaption>
+    </figure>
+
+    <figure class="case-quad-figure">
+      <div class="case-quad">
+        <div class="case-quad-item">
+          <video src="static/figures/case_indiana_bike/exo_gt.mp4" muted loop playsinline autoplay preload="none"></video>
+          <p>Exo GT<span>third-person input</span></p>
+        </div>
+        <div class="case-quad-item">
+          <video src="static/figures/case_indiana_bike/warp.mp4" muted loop playsinline autoplay preload="none"></video>
+          <p>Warp<span>cross-view pseudo-history</span></p>
+        </div>
+        <div class="case-quad-item">
+          <video src="static/figures/case_indiana_bike/ego_gt.mp4" muted loop playsinline autoplay preload="none"></video>
+          <p>Ego GT<span>ground-truth first-person</span></p>
+        </div>
+        <div class="case-quad-item">
+          <video src="static/figures/case_indiana_bike/generated.mp4" muted loop playsinline autoplay preload="none"></video>
+          <p>Generated<span>Vistral output</span></p>
+        </div>
+      </div>
+      <figcaption>
+        <strong>Case study — indiana_bike_01_2 (cam04).</strong> The same 30&thinsp;s window shown from all
+        four sides: what Vistral generates, the real egocentric recording, the exocentric input it was
+        generated from, and the sparse geometric warp that conditions generation. The warp is holey and
+        low-fidelity by construction (Sec.&nbsp;4.1) — the generative prior fills the rest, closely
+        matching Ego GT.
+      </figcaption>
+    </figure>
+
+    <div class="compare-highlight" id="egox">
+      <div class="compare-copy">
+        <p class="section-label">Design comparison</p>
+        <h3>Vistral vs. EgoX: keeping the fisheye.</h3>
+        <p>
+          Same Ego-Exo4D Aria data, opposite preprocessing. EgoX (Kang, Kim, Kim, Park, Hyung &amp; Choo,
+          CVPR 2026) rectifies the native fisheye feed into a synthetic pinhole camera; Vistral keeps the
+          fisheye end-to-end, trading harder warp geometry for full FOV — mitigated since the LoRA trains
+          directly on fisheye video.
+        </p>
+      </div>
+      <div>
+        <div class="compare-grid">
+          <div class="cond ours">
+            <span>Vistral (ours)</span>
+            <ul>
+              <li><strong>Native fisheye</strong> (Kannala&ndash;Brandt)</li>
+              <li>448&times;448, full FOV (square)</li>
+              <li>Online cross-view warp, re-rasterized every chunk</li>
+              <li>Helios (distilled), streaming AR</li>
+            </ul>
+          </div>
+          <div class="compare-divider">
+            <strong>&harr;</strong>
+            <span>opposite choice</span>
+          </div>
+          <div class="cond">
+            <span>EgoX</span>
+            <ul>
+              <li>Rectified pinhole (virtual camera)</li>
+              <li>448&times;448, cropped FOV (rectified pinhole)</li>
+              <li>Pre-generated <code>ego_Prior.mp4</code></li>
+              <li>Wan2.1-I2V-14B, fixed 49-frame window</li>
+            </ul>
+          </div>
+        </div>
+        <p class="compare-caveat">
+          Table&nbsp;1 already scores both on the same splits — this panel is about <em>why</em> they differ.
+          Rectifying to pinhole discards FOV at the edges of Aria's ~110&deg;+ fisheye, exactly where
+          hands and near-field content live.
+        </p>
+      </div>
+    </div>
+  </section>
+
+<div class="section-divider" aria-hidden="true"></div>
+
+  <!-- =============== VIDEO WALL =============== -->
+  <section class="section on-canvas" id="gallery">
+    <div class="results-header">
+      <div class="results-heading">
+        <p class="section-label">Video wall</p>
+        <h2>33 streaming rollouts, cooking &amp; cycling.</h2>
+        <p>
+          Every clip is genuinely fisheye, generated end-to-end from a single exocentric video and a
+          target head-camera trajectory — kitchen and bike-repair scenes across ten Ego-Exo4D capture
+          sites. Scroll a card into view to play.
+        </p>
+      </div>
+      <div class="result-tabs" id="demoFilters" role="group" aria-label="Filter by domain"></div>
+    </div>
+    <p class="result-count" id="demoCount"></p>
+    <div class="demo-wall-collapse" id="demoWallCollapse">
+      <div class="demo-wall" id="demoGrid" aria-live="polite"></div>
+      <div class="demo-wall-fade" aria-hidden="true"></div>
+    </div>
+    <div class="demo-wall-toggle-wrap">
+      <button type="button" class="filter-chip demo-wall-toggle" id="demoWallToggle">Show all videos</button>
+    </div>
+    <p class="legend-key">Each card: <span>top-left</span> exo input &middot; <span>top-right</span> warp prior (holes = unobserved) &middot; <span>bottom-left</span> Vistral (ours) &middot; <span>bottom-right</span> ground truth</p>
+  </section>
+
+<div class="section-divider" aria-hidden="true"></div>
+
+  <!-- =============== BIBTEX + ACKNOWLEDGEMENTS =============== -->
+  <section class="section on-paper" id="bibtex">
+    <div class="section-intro">
+      <div>
+        <p class="section-label">Cite &amp; acknowledge</p>
+        <h2>BibTeX and acknowledgements.</h2>
+      </div>
+      <p>Vistral builds on Helios, Warp-as-History, Pi3, and the Ego-Exo4D dataset.</p>
+    </div>
+
+    <pre class="code-block" style="margin-top:36px;"><code>@misc{chen2026vistral,
+  title  = {Vistral: Warp-Guided Streaming Exo-to-Ego Video Synthesis},
+  author = {Chen, Yunyi},
+  year   = {2026},
+  note   = {VITA Lab, EPFL},
+  url    = {https://github.com/C-Yunyi/EgoStream}
+}</code></pre>
+
+    <ul class="ack-list" id="ack">
+      <li>
+        <strong>Helios</strong> — the distilled autoregressive video-diffusion transformer used as the
+        frozen generative backbone.
+      </li>
+      <li>
+        <strong>Warp-as-History</strong> — the warp-as-conditioning mechanism this work adapts to the
+        cross-view, long-horizon exo&rarr;ego streaming setting.
+        <pre class="code-block"><code>@misc{wang2026warpashistory,
+  title  = {Warp-as-History: Generalizable Camera-Controlled Video Generation from One Training Video},
+  author = {Wang, Yifan and He, Tong},
+  journal= {arXiv preprint arXiv:2605.15182},
+  year   = {2026}
+}</code></pre>
+      </li>
+      <li>
+        <strong><a href="https://github.com/yyfz/Pi3" target="_blank">Pi3X / &pi;3</a></strong> — feed-forward
+        geometry estimation used for the exocentric 3D lift.
+        <pre class="code-block"><code>@article{wang2025pi3,
+  title   = {$\pi^3$: Scalable Permutation-Equivariant Visual Geometry Learning},
+  author  = {Wang, Yifan and Zhou, Jianjun and Zhu, Haoyi and Chang, Wenzheng and Zhou, Yang and Li, Zizun and Chen, Junyi and Pang, Jiangmiao and Shen, Chunhua and He, Tong},
+  journal = {arXiv e-prints},
+  pages   = {arXiv:2507},
+  year    = {2025}
+}</code></pre>
+      </li>
+      <li>
+        <strong><a href="https://ego-exo4d-data.org/" target="_blank">Ego-Exo4D</a></strong> — the
+        paired egocentric/exocentric video dataset used for training and evaluation.
+      </li>
+    </ul>
+  </section>
+
+<div class="section-divider" aria-hidden="true"></div>
+
+
+</main>
+
+<footer class="site-footer">
+  <span><strong>Vistral</strong> &middot; VITA Lab, EPFL</span>
+</footer>
+
+<script defer src="./static/js/gallery.js?v=18"></script>
+</body>
+</html>

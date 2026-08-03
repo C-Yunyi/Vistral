@@ -1,0 +1,266 @@
+[
+  {
+    "id": "iiith_cooking_57_2__cam01__fs2451",
+    "take": "iiith_cooking_57_2",
+    "cam": "cam01",
+    "domain": "cooking",
+    "video": "static/demo/iiith_cooking_57_2__cam01__fs2451/composite.mp4",
+    "poster": "static/demo/iiith_cooking_57_2__cam01__fs2451/poster.jpg"
+  },
+  {
+    "id": "sfu_cooking_005_1__cam02__fs877",
+    "take": "sfu_cooking_005_1",
+    "cam": "cam02",
+    "domain": "cooking",
+    "video": "static/demo/sfu_cooking_005_1__cam02__fs877/composite.mp4",
+    "poster": "static/demo/sfu_cooking_005_1__cam02__fs877/poster.jpg"
+  },
+  {
+    "id": "uniandes_cooking_006_2__cam02__fs877",
+    "take": "uniandes_cooking_006_2",
+    "cam": "cam02",
+    "domain": "cooking",
+    "video": "static/demo/uniandes_cooking_006_2__cam02__fs877/composite.mp4",
+    "poster": "static/demo/uniandes_cooking_006_2__cam02__fs877/poster.jpg"
+  },
+  {
+    "id": "indiana_cooking_26_2__cam02__fs877",
+    "take": "indiana_cooking_26_2",
+    "cam": "cam02",
+    "domain": "cooking",
+    "video": "static/demo/indiana_cooking_26_2__cam02__fs877/composite.mp4",
+    "poster": "static/demo/indiana_cooking_26_2__cam02__fs877/poster.jpg"
+  },
+  {
+    "id": "nus_cooking_17_3__cam02__fs2000",
+    "take": "nus_cooking_17_3",
+    "cam": "cam02",
+    "domain": "cooking",
+    "video": "static/demo/nus_cooking_17_3__cam02__fs2000/composite.mp4",
+    "poster": "static/demo/nus_cooking_17_3__cam02__fs2000/poster.jpg"
+  },
+  {
+    "id": "utokyo_omelet_12_1001_2__cam04__fs1000",
+    "take": "utokyo_omelet_12_1001_2",
+    "cam": "cam04",
+    "domain": "cooking",
+    "video": "static/demo/utokyo_omelet_12_1001_2__cam04__fs1000/composite.mp4",
+    "poster": "static/demo/utokyo_omelet_12_1001_2__cam04__fs1000/poster.jpg"
+  },
+  {
+    "id": "fair_cooking_06_4__cam04__fs2451",
+    "take": "fair_cooking_06_4",
+    "cam": "cam04",
+    "domain": "cooking",
+    "video": "static/demo/fair_cooking_06_4__cam04__fs2451/composite.mp4",
+    "poster": "static/demo/fair_cooking_06_4__cam04__fs2451/poster.jpg"
+  },
+  {
+    "id": "georgiatech_cooking_01_03_2__cam02__fs877",
+    "take": "georgiatech_cooking_01_03_2",
+    "cam": "cam02",
+    "domain": "cooking",
+    "video": "static/demo/georgiatech_cooking_01_03_2__cam02__fs877/composite.mp4",
+    "poster": "static/demo/georgiatech_cooking_01_03_2__cam02__fs877/poster.jpg"
+  },
+  {
+    "id": "minnesota_cooking_030_5__cam04__fs2451",
+    "take": "minnesota_cooking_030_5",
+    "cam": "cam04",
+    "domain": "cooking",
+    "video": "static/demo/minnesota_cooking_030_5__cam04__fs2451/composite.mp4",
+    "poster": "static/demo/minnesota_cooking_030_5__cam04__fs2451/poster.jpg"
+  },
+  {
+    "id": "iiith_cooking_143_2__cam04__fs2000",
+    "take": "iiith_cooking_143_2",
+    "cam": "cam04",
+    "domain": "cooking",
+    "video": "static/demo/iiith_cooking_143_2__cam04__fs2000/composite.mp4",
+    "poster": "static/demo/iiith_cooking_143_2__cam04__fs2000/poster.jpg"
+  },
+  {
+    "id": "sfu_cooking017_2__cam04__fs877",
+    "take": "sfu_cooking017_2",
+    "cam": "cam04",
+    "domain": "cooking",
+    "video": "static/demo/sfu_cooking017_2__cam04__fs877/composite.mp4",
+    "poster": "static/demo/sfu_cooking017_2__cam04__fs877/poster.jpg"
+  },
+  {
+    "id": "uniandes_cooking_005_2__cam02__fs2000",
+    "take": "uniandes_cooking_005_2",
+    "cam": "cam02",
+    "domain": "cooking",
+    "video": "static/demo/uniandes_cooking_005_2__cam02__fs2000/composite.mp4",
+    "poster": "static/demo/uniandes_cooking_005_2__cam02__fs2000/poster.jpg"
+  },
+  {
+    "id": "indiana_cooking_22_3__cam02__fs2000",
+    "take": "indiana_cooking_22_3",
+    "cam": "cam02",
+    "domain": "cooking",
+    "video": "static/demo/indiana_cooking_22_3__cam02__fs2000/composite.mp4",
+    "poster": "static/demo/indiana_cooking_22_3__cam02__fs2000/poster.jpg"
+  },
+  {
+    "id": "nus_cooking_16_5__cam04__fs877",
+    "take": "nus_cooking_16_5",
+    "cam": "cam04",
+    "domain": "cooking",
+    "video": "static/demo/nus_cooking_16_5__cam04__fs877/composite.mp4",
+    "poster": "static/demo/nus_cooking_16_5__cam04__fs877/poster.jpg"
+  },
+  {
+    "id": "utokyo_omelet_6_1001_2__cam04__fs1000",
+    "take": "utokyo_omelet_6_1001_2",
+    "cam": "cam04",
+    "domain": "cooking",
+    "video": "static/demo/utokyo_omelet_6_1001_2__cam04__fs1000/composite.mp4",
+    "poster": "static/demo/utokyo_omelet_6_1001_2__cam04__fs1000/poster.jpg"
+  },
+  {
+    "id": "cmu_bike19_5__cam02__fs877",
+    "take": "cmu_bike19_5",
+    "cam": "cam02",
+    "domain": "cycling",
+    "video": "static/demo/cmu_bike19_5__cam02__fs877/composite.mp4",
+    "poster": "static/demo/cmu_bike19_5__cam02__fs877/poster.jpg"
+  },
+  {
+    "id": "georgiatech_bike_04_4__cam03__fs877",
+    "take": "georgiatech_bike_04_4",
+    "cam": "cam03",
+    "domain": "cycling",
+    "video": "static/demo/georgiatech_bike_04_4__cam03__fs877/composite.mp4",
+    "poster": "static/demo/georgiatech_bike_04_4__cam03__fs877/poster.jpg"
+  },
+  {
+    "id": "indiana_bike_06_11__cam03__fs2451",
+    "take": "indiana_bike_06_11",
+    "cam": "cam03",
+    "domain": "cycling",
+    "video": "static/demo/indiana_bike_06_11__cam03__fs2451/composite.mp4",
+    "poster": "static/demo/indiana_bike_06_11__cam03__fs2451/poster.jpg"
+  },
+  {
+    "id": "fair_bike_10_10__cam02__fs1000",
+    "take": "fair_bike_10_10",
+    "cam": "cam02",
+    "domain": "cycling",
+    "video": "static/demo/fair_bike_10_10__cam02__fs1000/composite.mp4",
+    "poster": "static/demo/fair_bike_10_10__cam02__fs1000/poster.jpg"
+  },
+  {
+    "id": "cmu_bike05_4__cam03__fs877",
+    "take": "cmu_bike05_4",
+    "cam": "cam03",
+    "domain": "cycling",
+    "video": "static/demo/cmu_bike05_4__cam03__fs877/composite.mp4",
+    "poster": "static/demo/cmu_bike05_4__cam03__fs877/poster.jpg"
+  },
+  {
+    "id": "georgiatech_bike_08_4__cam01__fs1000",
+    "take": "georgiatech_bike_08_4",
+    "cam": "cam01",
+    "domain": "cycling",
+    "video": "static/demo/georgiatech_bike_08_4__cam01__fs1000/composite.mp4",
+    "poster": "static/demo/georgiatech_bike_08_4__cam01__fs1000/poster.jpg"
+  },
+  {
+    "id": "indiana_bike_09_14__cam02__fs877",
+    "take": "indiana_bike_09_14",
+    "cam": "cam02",
+    "domain": "cycling",
+    "video": "static/demo/indiana_bike_09_14__cam02__fs877/composite.mp4",
+    "poster": "static/demo/indiana_bike_09_14__cam02__fs877/poster.jpg"
+  },
+  {
+    "id": "fair_bike_01_6__cam04__fs877",
+    "take": "fair_bike_01_6",
+    "cam": "cam04",
+    "domain": "cycling",
+    "video": "static/demo/fair_bike_01_6__cam04__fs877/composite.mp4",
+    "poster": "static/demo/fair_bike_01_6__cam04__fs877/poster.jpg"
+  },
+  {
+    "id": "cmu_bike16_3__cam04__fs1000",
+    "take": "cmu_bike16_3",
+    "cam": "cam04",
+    "domain": "cycling",
+    "video": "static/demo/cmu_bike16_3__cam04__fs1000/composite.mp4",
+    "poster": "static/demo/cmu_bike16_3__cam04__fs1000/poster.jpg"
+  },
+  {
+    "id": "georgiatech_bike_05_6__cam01__fs1000",
+    "take": "georgiatech_bike_05_6",
+    "cam": "cam01",
+    "domain": "cycling",
+    "video": "static/demo/georgiatech_bike_05_6__cam01__fs1000/composite.mp4",
+    "poster": "static/demo/georgiatech_bike_05_6__cam01__fs1000/poster.jpg"
+  },
+  {
+    "id": "indiana_bike_06_2__cam01__fs877",
+    "take": "indiana_bike_06_2",
+    "cam": "cam01",
+    "domain": "cycling",
+    "video": "static/demo/indiana_bike_06_2__cam01__fs877/composite.mp4",
+    "poster": "static/demo/indiana_bike_06_2__cam01__fs877/poster.jpg"
+  },
+  {
+    "id": "fair_bike_01_15__cam04__fs2000",
+    "take": "fair_bike_01_15",
+    "cam": "cam04",
+    "domain": "cycling",
+    "video": "static/demo/fair_bike_01_15__cam04__fs2000/composite.mp4",
+    "poster": "static/demo/fair_bike_01_15__cam04__fs2000/poster.jpg"
+  },
+  {
+    "id": "minnesota_cooking_040_4__cam02__fs2451__unseen",
+    "take": "minnesota_cooking_040_4",
+    "cam": "cam02",
+    "domain": "cooking",
+    "video": "static/demo/minnesota_cooking_040_4__cam02__fs2451__unseen/composite.mp4",
+    "poster": "static/demo/minnesota_cooking_040_4__cam02__fs2451__unseen/poster.jpg"
+  },
+  {
+    "id": "nus_cooking_12_3__cam01__fs800__unseen",
+    "take": "nus_cooking_12_3",
+    "cam": "cam01",
+    "domain": "cooking",
+    "video": "static/demo/nus_cooking_12_3__cam01__fs800__unseen/composite.mp4",
+    "poster": "static/demo/nus_cooking_12_3__cam01__fs800__unseen/poster.jpg"
+  },
+  {
+    "id": "minnesota_cooking_040_6__cam05__fs2451__unseen",
+    "take": "minnesota_cooking_040_6",
+    "cam": "cam05",
+    "domain": "cooking",
+    "video": "static/demo/minnesota_cooking_040_6__cam05__fs2451__unseen/composite.mp4",
+    "poster": "static/demo/minnesota_cooking_040_6__cam05__fs2451__unseen/poster.jpg"
+  },
+  {
+    "id": "utokyo_omelet_5_1001_2__cam04__fs800__unseen",
+    "take": "utokyo_omelet_5_1001_2",
+    "cam": "cam04",
+    "domain": "cooking",
+    "video": "static/demo/utokyo_omelet_5_1001_2__cam04__fs800__unseen/composite.mp4",
+    "poster": "static/demo/utokyo_omelet_5_1001_2__cam04__fs800__unseen/poster.jpg"
+  },
+  {
+    "id": "indiana_bike_01_2__cam01__fs400__unseen",
+    "take": "indiana_bike_01_2",
+    "cam": "cam01",
+    "domain": "cycling",
+    "video": "static/demo/indiana_bike_01_2__cam01__fs400__unseen/composite.mp4",
+    "poster": "static/demo/indiana_bike_01_2__cam01__fs400__unseen/poster.jpg"
+  },
+  {
+    "id": "indiana_bike_01_1__cam04__fs1200__unseen",
+    "take": "indiana_bike_01_1",
+    "cam": "cam04",
+    "domain": "cycling",
+    "video": "static/demo/indiana_bike_01_1__cam04__fs1200__unseen/composite.mp4",
+    "poster": "static/demo/indiana_bike_01_1__cam04__fs1200__unseen/poster.jpg"
+  }
+]
