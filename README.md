@@ -1,10 +1,10 @@
 <div align="center">
 
-# EgoStream: Streaming Exocentric-to-Egocentric Video Generation
+# Vistral: Warp-Guided Streaming Exo-to-Ego Video Synthesis
 
 **Generate long-horizon first-person (egocentric) video from a single third-person (exocentric) video.**
 
-<img src="assets/egostream_pipeline.jpg" alt="EgoStream pipeline" width="100%">
+<img src="assets/egostream_pipeline.jpg" alt="Vistral pipeline" width="100%">
 
 </div>
 
