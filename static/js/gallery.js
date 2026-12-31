@@ -7,10 +7,13 @@
   const DOMAIN_LABELS = {
     cooking: "Cooking",
     cycling: "Cycling",
+    basketball: "Basketball",
+    health: "Health",
+    music: "Music",
   };
 
-  async function loadManifest() {
-    const res = await fetch("static/demo_manifest.json", { cache: "no-store" });
+  async function loadManifest(url) {
+    const res = await fetch(url || "static/demo_manifest.json", { cache: "no-store" });
     if (!res.ok) throw new Error("manifest unavailable");
     return res.json();
   }
@@ -157,6 +160,25 @@
     setupWallToggle();
   }
 
+  // Secondary wall (seen split): same cards, no filters / count / collapse.
+  async function initSeenWall() {
+    const grid = document.getElementById("demoGridSeen");
+    if (!grid) return;
+    let manifest;
+    try {
+      manifest = await loadManifest("static/demo_manifest_seen.json");
+    } catch (err) {
+      grid.innerHTML = '<p class="demo-wall-empty">Demo videos unavailable.</p>';
+      return;
+    }
+    const entries = manifest.map((item) => {
+      const { card, video } = cardTemplate(item);
+      grid.appendChild(card);
+      return { card, video, item };
+    });
+    setupIntersectionPlay(entries);
+  }
+
   function setupWallToggle() {
     const collapse = document.getElementById("demoWallCollapse");
     const toggle = document.getElementById("demoWallToggle");
@@ -204,6 +226,7 @@
 
   document.addEventListener("DOMContentLoaded", () => {
     init();
+    initSeenWall();
     initHeroMosaic();
   });
 })();

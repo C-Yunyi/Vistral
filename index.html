@@ -3,12 +3,85 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="description" content="Vistral: a warp-guided streaming exocentric-to-egocentric video synthesis system that treats a third-person video as persistent warped visual history, enabling long-horizon, drift-free, camera-controllable egocentric (fisheye) video generation from a single exo video." />
+  <meta name="description" content="Vistral: a reality-grounded streaming exo-to-ego video generator. It lifts the exocentric video into a cached 3D point cloud once and re-renders it chunk by chunk into a frozen autoregressive video diffusion model, keeping 30-second egocentric roll-outs consistent with the real scene." />
   <meta name="theme-color" content="#0c0c0e" />
-  <title>Vistral — Warp-Guided Streaming Exo-to-Ego Video Synthesis</title>
+  <title>Vistral — Streaming Egocentric Video Generation Grounded in Exocentric 3D</title>
   <link rel="icon" href="./static/images/favicon.svg">
   <link href="https://fonts.googleapis.com/css?family=Google+Sans|Noto+Sans|Castoro" rel="stylesheet">
-  <link rel="stylesheet" href="./static/css/index.css?v=19">
+  <link rel="stylesheet" href="./static/css/index.css?v=20">
+  <style>
+    /* ---- additions for the paper version (authors, links, tables, efficiency) ---- */
+    .author-list{margin:0 0 6px;font-size:17px;line-height:1.7;color:#fff}
+    .author-list span{white-space:nowrap;margin-right:14px}
+    .author-list sup,.affil-list sup{color:var(--red);font-weight:700;margin-left:1px}
+    .affil-list{margin:0 0 4px;font-size:14px;color:rgba(255,255,255,.72)}
+    .affil-list span{margin-right:16px;white-space:nowrap}
+    .paper-links{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 6px}
+    .paper-links a{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:999px;
+      border:1px solid rgba(255,255,255,.35);color:#fff;text-decoration:none;font-size:14px;background:rgba(255,255,255,.06)}
+    .paper-links .soon{display:inline-flex;align-items:center;padding:8px 16px;border-radius:999px;border:1px dashed rgba(255,255,255,.35);color:rgba(255,255,255,.6);font-size:14px;background:rgba(255,255,255,.03);cursor:default}
+    .seen-header{margin-top:64px}
+    .seen-header h3{margin:0 0 10px}
+    #demoGridSeen{margin-top:24px}
+    .paper-links a:hover{border-color:var(--red);background:rgba(255,0,0,.14)}
+    .results-table td.b{font-weight:700}
+    .results-table td.u{text-decoration:underline;text-underline-offset:3px}
+    .results-table .group-row td{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--canvas)}
+    .results-table.compact td,.results-table.compact th{padding:7px 9px}
+    .stat-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:30px auto 0;max-width:980px}
+    .stat-strip div{border:1px solid var(--line);border-radius:14px;padding:16px 18px;background:var(--paper)}
+    .stat-strip b{display:block;font-size:28px;color:var(--red-dark);letter-spacing:-.02em}
+    .stat-strip span{font-size:14px;color:var(--muted)}
+    @media (max-width:820px){.stat-strip{grid-template-columns:1fr 1fr}}
+    /* video wall cards: paper roll-outs are 640x384 (5:3) 2x2 composites, not square */
+    .demo-card .media-wrap{aspect-ratio:5 / 3}
+    .demo-card video,.demo-card img{object-fit:contain;background:#000}
+
+    /* ---- synchronized multi-video player, reused from the supplementary page (scoped under .sp) ---- */
+    .sp{--ours:var(--red);--gt:#cfc6dc;--exo:#4CC3F0}
+    .sp .card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:18px}
+    .sp .ex-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+    .sp .ex-tab{border:1px solid var(--line);background:var(--canvas);border-radius:10px;padding:8px 14px;cursor:pointer;text-align:left;font:inherit;color:var(--ink)}
+    .sp .ex-tab small{display:block;color:var(--muted);font-size:12px}
+    .sp .ex-tab.on{border-color:var(--red);box-shadow:inset 0 -3px 0 var(--red);background:var(--paper)}
+    .sp .ex-desc{color:var(--muted);font-size:14.5px;margin:0 0 12px;max-width:980px}
+    .sp .bar{display:none}
+    .sp .grid{display:grid;gap:10px}
+    .sp .grid.n1{grid-template-columns:1fr}
+    .sp .grid.n2{grid-template-columns:repeat(2,1fr)} .sp .grid.n3{grid-template-columns:repeat(3,1fr)} .sp .grid.n4{grid-template-columns:repeat(4,1fr)}
+    .sp .tile{position:relative;border-radius:10px;overflow:hidden;background:#000;border:1px solid var(--line)}
+    .sp .tile video,.sp .tile img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;cursor:pointer}
+    .sp .tile.ours{border-color:var(--ours);box-shadow:0 0 0 1px var(--ours),0 0 22px rgba(255,0,0,.18)}
+    .sp #P3 .tile video,.sp #P3 .tile img{aspect-ratio:1024/568;object-fit:contain}
+    .sp .lbl{position:absolute;left:9px;top:8px;font-size:12px;font-weight:700;padding:3px 9px;border-radius:6px;background:rgba(0,0,0,.62);color:#fff}
+    .sp .lbl.ours{color:#ff6b6b} .sp .lbl.gt{color:var(--gt)} .sp .lbl.exo{color:var(--exo)} .sp .lbl.base{color:#ffd0a0}
+    .sp .tag{position:absolute;right:9px;top:8px;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:3px 8px;border-radius:6px;background:rgba(0,0,0,.62);color:#fff;display:none}
+    .sp .tag.show{display:block;color:#ffcf5a}
+    .sp .cf-top{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+    .sp .tl{margin-top:12px;background:var(--canvas);border:1px solid var(--line);border-radius:12px;padding:12px 16px 14px}
+    .sp .tl-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+    .sp .play{width:38px;height:38px;border-radius:50%;border:0;background:var(--red);color:#fff;cursor:pointer;font-size:14px;flex:none}
+    .sp .ctl{border:1px solid var(--line);background:var(--paper);border-radius:8px;padding:5px 10px;cursor:pointer;font-size:13px;font-family:inherit;color:var(--ink)}
+    .sp .clock{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--muted);font-size:13px}
+    .sp .clock b{color:var(--ink)}
+    .sp .track{position:relative;height:46px;margin-top:10px;cursor:pointer}
+    .sp .rail{position:absolute;left:0;right:0;top:22px;height:8px;border-radius:4px;background:var(--line)}
+    .sp .prog{position:absolute;left:0;top:22px;height:8px;border-radius:4px;background:var(--red);pointer-events:none}
+    .sp .head{position:absolute;top:15px;width:3px;height:22px;background:var(--ink);border-radius:2px;transform:translateX(-1.5px);pointer-events:none}
+    .sp .ev{position:absolute;top:0;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;cursor:pointer}
+    .sp .ev i{width:12px;height:12px;border-radius:50%;border:2px solid var(--paper);box-shadow:0 0 0 1px rgba(0,0,0,.15)}
+    .sp .ev::after{content:"";width:2px;height:14px;background:currentColor;opacity:.5}
+    .sp .ticks{position:absolute;left:0;right:0;top:34px;font-size:10.5px;color:var(--muted)}
+    .sp .ticks span{position:absolute;transform:translateX(-50%)}
+    .sp .events{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+    .sp .evbtn{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--paper);border-radius:8px;padding:4px 10px;cursor:pointer;font-size:12.5px;font-family:inherit;color:var(--ink)}
+    .sp .evbtn i{width:10px;height:10px;border-radius:50%}
+    .sp .hint{font-size:12.5px;color:var(--muted);margin-top:8px}
+    .sp kbd{font:11px ui-monospace,Menlo,monospace;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 4px;background:var(--paper)}
+    .sp h3{margin:34px 0 6px}
+    @media (max-width:900px){.sp .cf-top{grid-template-columns:1fr}.sp .grid.n3,.sp .grid.n4{grid-template-columns:1fr 1fr}}
+    @media (max-width:560px){.sp .grid.n2,.sp .grid.n3,.sp .grid.n4{grid-template-columns:1fr}}
+  </style>
 </head>
 <body>
 
@@ -17,36 +90,29 @@
   <div class="hero-shade" aria-hidden="true"></div>
   <nav class="top-nav" aria-label="Project navigation">
     <div class="nav-links">
+      <a href="#teaser">Grounding</a>
       <a href="#method">Method</a>
-      <a href="#evaluation">Evaluation</a>
+      <a href="#evaluation">Results</a>
+      <a href="#comparison">Comparison</a>
       <a href="#gallery">Video Wall</a>
       <a href="#bibtex">BibTeX</a>
-      <a class="source-link" href="https://github.com/C-Yunyi/Vistral" target="_blank">GitHub</a>
+      <a class="source-link" href="https://arxiv.org/abs/2612.03175" target="_blank">arXiv</a>
     </div>
   </nav>
   <div class="hero-content">
     <div class="hero-copy">
-      <p class="hero-label">Yunyi Chen</p>
-      <p class="hero-affil">VITA Lab, EPFL</p>
       <h1 class="wordmark">
         <svg viewBox="0 40 600 185" role="img" aria-label="Vistral">
-          <!-- left icon: exocentric "eye" -->
           <circle cx="20" cy="82" r="13" fill="none" stroke="#FF0000" stroke-width="4"/>
           <circle cx="20" cy="82" r="5" fill="#FF0000"/>
-          <!-- warp arc + dot trail: both sampled from ONE cubic bezier, peak
-               pulled toward the 3/5 point (t=0..0.64 solid, t=0.7..0.94 as
-               5 dots); solid red throughout, no gradient -->
           <path d="M 34 77 C 159.4 56.5, 257.8 52.4, 336.6 73.1" fill="none" stroke="#FF0000" stroke-width="4" stroke-linecap="round"/>
           <circle cx="358.2" cy="79.6" r="3.3" fill="#FF0000"/>
           <circle cx="378.8" cy="87.4" r="3" fill="#FF0000" opacity="0.85"/>
           <circle cx="398.5" cy="96.6" r="2.7" fill="#FF0000" opacity="0.68"/>
           <circle cx="417.2" cy="107.3" r="2.4" fill="#FF0000" opacity="0.52"/>
           <circle cx="435.0" cy="119.4" r="2.1" fill="#FF0000" opacity="0.36"/>
-          <!-- right icon: egocentric output (streaming play mark), centered
-               on the same curve's endpoint -->
           <rect x="438" y="119" width="28" height="28" rx="6" fill="none" stroke="#FF0000" stroke-width="3.6"/>
           <path d="M 447 127 L 461 133 L 447 140 Z" fill="#FF0000"/>
-          <!-- wordmark: bold red with motion-streak echoes -->
           <g font-family="'Google Sans', 'Noto Sans', sans-serif" font-weight="900" font-size="118"
              letter-spacing="-3" stroke="#FF0000" stroke-width="3" stroke-linejoin="round">
             <text x="20" y="210" fill="#FF0000" opacity="0.18">Vistral</text>
@@ -55,21 +121,25 @@
           </g>
         </svg>
       </h1>
-      <p class="hero-tagline">Warp-guided streaming exo-to-ego video synthesis.</p>
-      <p class="hero-description">
-        From a single third-person fisheye video, Vistral streams a long-horizon, drift-free
-        egocentric rollout — treating the exocentric view as a persistent, non-drifting warped
-        history rather than a static condition.
+      <p class="hero-tagline">Streaming Egocentric Video Generation Grounded in Exocentric 3D</p>
+      <p class="author-list">
+        <span>Yunyi Chen<sup>1</sup></span><span>Yang Gao<sup>2</sup></span><span>Wuyang Li<sup>2</sup></span>
+        <span>Yu-Cheng Chou<sup>3</sup></span><span>Xingrui Wang<sup>3</sup></span><span>Jiahao Wang<sup>3</sup></span>
+        <span>Jinghao Zheng<sup>2</sup></span><span>Shengze Jiang<sup>2</sup></span><span>Alexandre Alahi<sup>2</sup></span>
       </p>
-      <div class="hero-actions">
-        <a class="primary-action" href="#gallery">Explore the video wall</a>
-        <a class="secondary-action" href="https://github.com/C-Yunyi/Vistral" target="_blank">View code</a>
+      <p class="affil-list">
+        <span><sup>1</sup>Eindhoven University of Technology</span><span><sup>2</sup>EPFL</span><span><sup>3</sup>Johns Hopkins University</span>
+      </p>
+      <div class="paper-links">
+        <a href="https://arxiv.org/abs/2612.03175" target="_blank">arXiv</a>
+        <span class="soon" aria-disabled="true">Code (coming soon)</span>
+        <a href="#comparison">Videos</a>
       </div>
       <dl class="hero-stats">
-        <div><dt>Sequences</dt><dd>33</dd></div>
-        <div><dt>Domains</dt><dd>2</dd></div>
-        <div><dt>Rollout</dt><dd>30&thinsp;s</dd></div>
-        <div><dt>Camera</dt><dd>Fisheye-native</dd></div>
+        <div><dt>FID vs. EgoX-AR</dt><dd>&minus;32.4%</dd></div>
+        <div><dt>Depth error</dt><dd>&minus;31%</dd></div>
+        <div><dt>Speed-up</dt><dd>3.18&times;</dd></div>
+        <div><dt>Roll-out</dt><dd>30&thinsp;s</dd></div>
       </dl>
     </div>
   </div>
@@ -78,33 +148,84 @@
 
 <main>
 
-  <!-- =============== ABSTRACT =============== -->
+  <!-- =============== TEASER FIGURE (paper Fig. 1) =============== -->
+  <section class="section on-paper" id="teaser-figure" style="padding-bottom:0;">
+    <figure class="method-figure" style="border-top:0; padding-top:0; margin-top:0;">
+      <img src="./static/figures/teaser.jpg"
+           alt="Left: the static exocentric view. Right: 30-second egocentric roll-outs. A paper towel roll, a knife stand and a bowl lie outside the first egocentric frame; without exocentric input they are hallucinated, while Vistral generates all three as observed.">
+      <figcaption>
+        <strong>Vistral keeps content outside the first egocentric frame consistent with the real scene.</strong>
+        Left: the static exocentric view. Right: 30-second egocentric roll-outs from the first egocentric frame.
+        The paper towel roll (1), knife stand (2) and bowl (3) lie outside the first egocentric frame but are
+        seen by the exocentric camera. The same backbone without exocentric input (w/o exo) hallucinates them
+        (dashed): the roll becomes a cup, the bowl turns gray and the knife stand is missing. Vistral generates
+        all three as observed (solid).
+      </figcaption>
+    </figure>
+  </section>
+
+  <!-- =============== ABSTRACT (verbatim from the paper) =============== -->
   <section class="section on-paper" id="abstract">
     <div class="section-intro centered">
       <div>
         <p class="section-label">Abstract</p>
-        <h2>A free, non-drifting anchor for long-horizon exo&rarr;ego generation.</h2>
+        <h2>A reality-grounded streaming exo&rarr;ego video generator.</h2>
       </div>
     </div>
     <div style="max-width:820px; margin:28px auto 0;">
       <p>
-        Exo-to-ego translation promises immersive first-person understanding from third-person footage,
-        but the extreme viewpoint change and minimal overlap between the two views make long-horizon
-        generation hard: errors accumulate, drift sets in, and quality collapses.
+        Video generation models often synthesize visually plausible yet scene-inconsistent content, hallucinating
+        unobserved regions from learned priors. Over long autoregressive roll-outs, these hallucinations compound
+        and cause the generated video to drift away from the actual environment. A simultaneous third-person
+        exocentric video provides an independent observation of the physical scene that can ground first-person
+        egocentric generation in reality. However, bridging the extreme viewpoint gap between third- and
+        first-person cameras while maintaining this grounding over long horizons remains challenging.
       </p>
       <p>
-        <strong style="color:var(--ink)">Vistral</strong> treats the exocentric view as <em>persistent warped visual history</em>
-        instead of a static condition. We 3D-lift the exo video into a point cloud, rasterize it into the
-        target ego trajectory at every step, and inject it through a frozen diffusion model's history
-        pathway — turning the exo camera into a stable, non-drifting anchor for long-horizon,
-        camera-controllable generation with only a lightweight LoRA.
+        We present <strong style="color:var(--ink)">Vistral</strong>, a reality-grounded streaming exo-to-ego video
+        generator. Given an initial egocentric frame and a target camera trajectory, Vistral lifts the exocentric
+        video into a cached 3D point cloud once and renders it into each target egocentric view chunk by chunk.
+        These rendered observations are injected into the history pathway of a frozen autoregressive video
+        diffusion model at the temporal positions of the frames being denoised. Because every chunk is
+        re-rendered directly from the observed 3D scene rather than prior generated frames, the grounding signal
+        does not depend on the generated history, reducing long-horizon drift.
       </p>
       <p>
-        On Ego-Exo4D, Vistral beats four baselines (Exo2Ego-V, TrajectoryCrafter, Wan Fun Control, EgoX)
-        on per-frame fidelity in both Seen and Unseen scenarios, with substantially better long-horizon
-        stability than concatenation-based conditioning.
+        On Ego-Exo4D, Vistral achieves the best image fidelity (PSNR, SSIM, LPIPS and CLIP-I) on both seen and
+        unseen clips. Over 30-second roll-outs, it reduces FID by 32.4% (from 102.3 to 69.2) relative to
+        autoregressive EgoX and depth error by 31% relative to the strongest baseline, and, compared with the same
+        Helios backbone without exocentric input, it reduces FID by 21% and 3D point-tracking error by 53%. With
+        the exocentric geometry cached, it generates a 30-second clip in 1.7 minutes on a single H100 GPU.
       </p>
     </div>
+  </section>
+
+<div class="section-divider" aria-hidden="true"></div>
+
+  <!-- =============== TEASER: factual + counterfactual (from supplementary page) =============== -->
+  <section class="section on-paper sp" id="teaser">
+    <div class="section-intro">
+      <div>
+        <p class="section-label">Reality grounding</p>
+        <h2>It generates what the exocentric camera saw.</h2>
+      </div>
+      <p>
+        Objects outside the first egocentric frame still appear in the roll-out, because the exocentric
+        view observed them. Edit the exocentric input, and the roll-out changes to match. All panels of an
+        example play in sync; click a video to play or pause, and use the markers to jump to the frames
+        shown in the paper.
+      </p>
+    </div>
+
+    <h3 id="factual">Factual observation</h3>
+    <div class="card player" id="P1"></div>
+
+    <h3 id="counterfactual">Counterfactual edit &mdash; remove the stove from the exo input</h3>
+    <p class="ex-desc">The gas stove lies outside the first egocentric frame, so the first frame carries no
+      information about it. With the original exocentric input, Vistral generates the stove where it is in
+      the ground truth; after the stove is removed from the exocentric input, the same model generates the
+      counter without it. The stove therefore comes from the exocentric observation, not from the learned prior.</p>
+    <div class="card player" id="P2"></div>
   </section>
 
 <div class="section-divider" aria-hidden="true"></div>
@@ -114,191 +235,198 @@
     <div class="section-intro">
       <div>
         <p class="section-label">Method</p>
-        <h2>One frozen backbone, warped history for control.</h2>
+        <h2>Build the 3D cache once, re-render it every chunk.</h2>
       </div>
       <p>
-        Vistral extends warp-as-history from same-scene camera control to the cross-view, long-horizon
-        exo-to-ego setting. Each chunk: (i) build a cross-view exo warp by 3D-lifting the exo video, (ii)
-        inject it as visibility-selected, target-aligned pseudo-history, (iii) generate autoregressively
-        with prior ego frames as temporal history. Only a lightweight LoRA is trained; the VAE and Helios
-        backbone stay frozen.
+        The egocentric video is generated autoregressively in chunks, conditioned on the exocentric video,
+        the target egocentric trajectory and the first egocentric frame. The backbone stays frozen;
+        exocentric evidence enters as frame-aligned history.
       </p>
     </div>
 
     <ol class="pipeline" aria-label="Vistral pipeline">
-      <li><span class="pipeline-index">4.1</span><strong>Cross-view warp construction</strong><small>Pi3X predicts per-frame depth, intrinsics, and pose; we lift to a 3D point cloud and render it into each target ego camera with z-buffering.</small></li>
-      <li><span class="pipeline-index">4.2</span><strong>Warped pseudo-history</strong><small>Warp tokens share the target latent's RoPE index (not history); tokens with valid support below &tau;=0.1 are dropped.</small></li>
-      <li><span class="pipeline-index">4.3</span><strong>Streaming rollout</strong><small>Temporal history = a persistent <em>sink</em> chunk + recent frames, with its own history position embedding.</small></li>
-      <li><span class="pipeline-index">4.4</span><strong>Training</strong><small>Rank-128 LoRA on attn1/attn2 projections, flow-matching loss on noisy ego tokens only; recent-history frames are augmented.</small></li>
+      <li><span class="pipeline-index">4.1</span><strong>Exocentric 3D scene cache</strong><small>Pi3X gives per-frame metric depth; each exocentric frame is unprojected to a point cloud, computed once per video and cached.</small></li>
+      <li><span class="pipeline-index">4.2</span><strong>Per-chunk rendering</strong><small>A z-buffered renderer projects the cache into the egocentric camera of the same time, giving a rendered frame and a validity mask.</small></li>
+      <li><span class="pipeline-index">4.3</span><strong>Grounded history</strong><small>Renderings enter the native history pathway at the target-frame indices; tokens with coverage below &tau;&nbsp;=&nbsp;0.1 are dropped.</small></li>
+      <li><span class="pipeline-index">4.4</span><strong>Streaming generation</strong><small>The first egocentric frame is a persistent sink; generated frames feed back as history. Each chunk is 33 frames (9 latent frames).</small></li>
+      <li><span class="pipeline-index">4.5</span><strong>Training &amp; inference</strong><small>Only a LoRA is trained; VAE, patch embedding and backbone are frozen. At inference the cache is built once and re-rendered per chunk.</small></li>
     </ol>
 
     <div class="two-col-callout">
       <article>
-        <span class="callout-label">Temporal history H<sub>t</sub></span>
-        <p>Previously generated ego frames — a persistent <em>sink</em> chunk plus recent frames — give
-        temporal continuity with what's already been generated.</p>
+        <span class="callout-label">Frame-aligned history</span>
+        <p>Observations rendered into the target cameras are placed at the indices of the target frames
+        they depict, so they constrain those frames instead of acting as past context.</p>
       </article>
       <article>
-        <span class="callout-label">Exo warp H&#771;<sup>exo</sup><sub>t</sub> (ours)</span>
-        <p>The exo point cloud, re-rasterized into the target view at <em>every</em> chunk, re-anchors
-        generation to a static geometry instead of a shrinking window.</p>
+        <span class="callout-label">Persistent, non-drifting anchor</span>
+        <p>The cache comes from real exocentric observations, so re-rendering it at every chunk re-anchors
+        a 30-second roll-out to the real scene instead of to its own drifting past.</p>
       </article>
-    </div>
-
-    <div class="content" style="margin-top:28px;">
-      <p>
-        Prior methods like EgoX instead concatenate the exo latent with the noisy ego latent at a fixed
-        position — effective for short clips, but unable to re-anchor frames generated far from that
-        window under autoregressive roll-out. Routing the exo view through the history pathway re-places
-        the anchor at every chunk instead, since it's re-rasterized from the fixed exo view each step.
-      </p>
     </div>
 
     <figure class="method-figure">
-      <img src="./static/figures/egostream_pipeline.jpg"
-           alt="Vistral pipeline: 3D-lift the exocentric video, rasterize along the target ego trajectory to get warped pseudo-history, then feed history tokens, visible warp tokens, and noisy video tokens into a frozen Helios AR video diffuser with LoRA.">
+      <img src="./static/figures/overview.jpg"
+           alt="Overview of Vistral: (a) chunk-by-chunk generation re-anchored from a 3D cache; (b) Pi3X lifts exocentric frames to cached point clouds; (c) z-buffered rendering along egocentric poses with validity masks; (d) a frozen autoregressive DiT receives history and visible warp tokens; only a LoRA is trained.">
       <figcaption>
-        <strong>Figure 1.</strong> Vistral 3D-lifts the exo video and rasterizes it along the target
-        trajectory as warped pseudo-history. A frozen Helios model takes history, warp, and noisy-target
-        tokens with shared position embeddings; only a LoRA is trained.
+        <strong>Overview of Vistral.</strong> (a) A 30-second video is generated chunk by chunk; each chunk
+        continues from the egocentric history (yellow) and is re-anchored from a 3D cache built once per video
+        (purple). (b) Pi3X lifts every exocentric frame to a point cloud, which is cached. (c) For each chunk,
+        the cached points are rendered with z-buffering along the egocentric poses, giving warped frames and
+        validity masks; patches with coverage below &tau; are dropped. (d) The frozen autoregressive DiT
+        (Helios) receives the sink and recent frames at history positions, and the visible warp tokens and
+        noisy tokens at shared target positions. Only a LoRA is trained.
       </figcaption>
     </figure>
   </section>
 
 <div class="section-divider" aria-hidden="true"></div>
 
-  <!-- =============== EVALUATION (real Table 1 + ablation + EgoX comparison) =============== -->
+  <!-- =============== RESULTS =============== -->
   <section class="section on-paper" id="evaluation">
     <div class="section-intro">
       <div>
-        <p class="section-label">Evaluation</p>
-        <h2>30&thinsp;s streaming rollouts, evaluated against real GT.</h2>
+        <p class="section-label">Results</p>
+        <h2>Best image fidelity, and roll-outs that stay in the real scene.</h2>
       </div>
       <p>
-        Full 30&thinsp;s clips on Ego-Exo4D <strong style="color:var(--ink)">Seen</strong> (training scenes) and
-        <strong style="color:var(--ink)">Unseen</strong> (held-out scenes) splits. The first nine frames of each
-        clip are discarded before scoring to avoid leakage from the GT conditioning anchor.
+        Ego-Exo4D with the EgoX split: 3,600 training clips, 400 held-out <strong style="color:var(--ink)">Seen</strong>
+        clips, and 100 <strong style="color:var(--ink)">Unseen</strong> clips from scenes excluded from training.
       </p>
     </div>
 
+    <h3 style="margin-top:8px;">Clip-level comparison (EgoX protocol)</h3>
     <div class="results-table-wrap">
-      <table class="results-table">
+      <table class="results-table compact">
         <thead>
           <tr>
             <th rowspan="2">Method</th>
-            <th colspan="4">Image Criteria</th>
-            <th colspan="4">Video Criteria</th>
+            <th colspan="4">Image</th>
+            <th colspan="3">Object</th>
+            <th colspan="4">Video</th>
           </tr>
           <tr>
             <th>PSNR&nbsp;&uarr;</th><th>SSIM&nbsp;&uarr;</th><th>LPIPS&nbsp;&darr;</th><th>CLIP-I&nbsp;&uarr;</th>
-            <th>FVD&nbsp;&darr;</th><th>Temp.&nbsp;Flicker&nbsp;&uarr;</th><th>Motion&nbsp;Smooth&nbsp;&uarr;</th><th>Dyn.&nbsp;Degree&nbsp;&uarr;</th>
+            <th>LocErr&nbsp;&darr;</th><th>IoU&nbsp;&uarr;</th><th>Contour&nbsp;&uarr;</th>
+            <th>FVD&nbsp;&darr;</th><th>TF&nbsp;&uarr;</th><th>MS&nbsp;&uarr;</th><th>DD&nbsp;&uarr;</th>
           </tr>
         </thead>
         <tbody>
-          <tr class="scenario-row"><td colspan="9">Seen Scenes</td></tr>
-          <tr><td>Exo2Ego-V</td><td>14.53</td><td>0.384</td><td>0.569</td><td>0.774</td><td>622.47</td><td>0.960</td><td>0.966</td><td><strong>0.985</strong></td></tr>
-          <tr><td>TrajectoryCrafter</td><td>13.05</td><td>0.375</td><td>0.606</td><td>0.780</td><td><u>546.09</u></td><td>0.960</td><td>0.980</td><td>0.947</td></tr>
-          <tr><td>Wan Fun Control</td><td>12.25</td><td>0.463</td><td>0.617</td><td>0.810</td><td>595.07</td><td><u>0.968</u></td><td>0.980</td><td>0.901</td></tr>
-          <tr><td>EgoX</td><td><u>16.05</u></td><td><strong>0.556</strong></td><td><u>0.498</u></td><td><strong>0.896</strong></td><td><strong>184.47</strong></td><td><strong>0.977</strong></td><td><strong>0.990</strong></td><td><u>0.974</u></td></tr>
-          <tr class="is-ours"><td>Vistral (Ours)</td><td><strong>16.30</strong></td><td><u>0.540</u></td><td><strong>0.479</strong></td><td><u>0.853</u></td><td>547.12</td><td>0.966</td><td><u>0.985</u></td><td>0.917</td></tr>
-          <tr class="scenario-row"><td colspan="9">Unseen Scenes</td></tr>
-          <tr><td>Exo2Ego-V</td><td>12.70</td><td>0.439</td><td>0.597</td><td>0.679</td><td>1283.50</td><td><u>0.971</u></td><td>0.976</td><td><u>0.978</u></td></tr>
-          <tr><td>TrajectoryCrafter</td><td>12.24</td><td>0.297</td><td>0.619</td><td>0.778</td><td>821.71</td><td>0.966</td><td>0.984</td><td>0.944</td></tr>
-          <tr><td>Wan Fun Control</td><td>13.59</td><td>0.439</td><td>0.604</td><td>0.799</td><td>968.78</td><td>0.971</td><td>0.985</td><td>0.944</td></tr>
-          <tr><td>EgoX</td><td><u>14.38</u></td><td><strong>0.457</strong></td><td><u>0.552</u></td><td><strong>0.877</strong></td><td><strong>440.64</strong></td><td><strong>0.981</strong></td><td><strong>0.992</strong></td><td><strong>0.989</strong></td></tr>
-          <tr class="is-ours"><td>Vistral (Ours)</td><td><strong>14.90</strong></td><td><u>0.440</u></td><td><strong>0.506</strong></td><td><u>0.852</u></td><td><u>539.26</u></td><td>0.968</td><td><u>0.988</u></td><td>0.860</td></tr>
+          <tr class="scenario-row"><td colspan="12">Seen</td></tr>
+          <tr><td>Exo2Ego-V</td><td>14.53</td><td>0.384</td><td>0.569</td><td>0.774</td><td>156.66</td><td>0.074</td><td>0.364</td><td>622.47</td><td>0.960</td><td>0.966</td><td class="u">0.985</td></tr>
+          <tr><td>TrajectoryCrafter</td><td>13.05</td><td>0.375</td><td>0.606</td><td>0.780</td><td class="u">100.74</td><td>0.128</td><td class="u">0.427</td><td>546.09</td><td>0.960</td><td>0.980</td><td>0.947</td></tr>
+          <tr><td>Wan Fun Control</td><td>12.25</td><td>0.463</td><td>0.617</td><td>0.810</td><td>112.57</td><td>0.076</td><td>0.417</td><td>595.07</td><td>0.968</td><td>0.980</td><td>0.901</td></tr>
+          <tr><td>Wan VACE</td><td>12.95</td><td>0.413</td><td>0.626</td><td>0.829</td><td>109.62</td><td>0.114</td><td>0.376</td><td>508.69</td><td class="b">0.989</td><td class="b">0.994</td><td>0.673</td></tr>
+          <tr><td>EgoX</td><td class="u">16.05</td><td class="u">0.556</td><td class="u">0.498</td><td class="u">0.896</td><td class="b">61.81</td><td class="b">0.363</td><td class="b">0.546</td><td class="b">184.47</td><td class="u">0.977</td><td class="u">0.990</td><td>0.974</td></tr>
+          <tr class="is-ours"><td>Vistral (Ours)</td><td class="b">16.74</td><td class="b">0.578</td><td class="b">0.446</td><td class="b">0.897</td><td>143.30</td><td class="u">0.204</td><td>0.269</td><td class="u">211.00</td><td>0.970</td><td>0.987</td><td class="b">0.990</td></tr>
+          <tr class="scenario-row"><td colspan="12">Unseen</td></tr>
+          <tr><td>Exo2Ego-V</td><td>12.70</td><td>0.439</td><td>0.597</td><td>0.679</td><td>214.32</td><td>0.003</td><td>0.296</td><td>1283.50</td><td>0.971</td><td>0.976</td><td>0.978</td></tr>
+          <tr><td>TrajectoryCrafter</td><td>12.24</td><td>0.297</td><td>0.619</td><td>0.778</td><td>192.16</td><td>0.039</td><td>0.301</td><td>821.71</td><td>0.966</td><td>0.984</td><td>0.944</td></tr>
+          <tr><td>Wan Fun Control</td><td>13.59</td><td>0.439</td><td>0.604</td><td>0.799</td><td>191.40</td><td>0.042</td><td class="u">0.329</td><td>968.78</td><td>0.971</td><td>0.985</td><td>0.944</td></tr>
+          <tr><td>Wan VACE</td><td>12.17</td><td>0.345</td><td>0.638</td><td>0.820</td><td>191.97</td><td>0.038</td><td>0.314</td><td>1045.45</td><td class="b">0.995</td><td class="b">0.996</td><td>0.427</td></tr>
+          <tr><td>EgoX</td><td class="u">14.38</td><td class="u">0.457</td><td class="u">0.552</td><td class="u">0.877</td><td class="b">149.93</td><td class="u">0.092</td><td class="b">0.481</td><td class="b">440.64</td><td class="u">0.981</td><td class="u">0.992</td><td class="u">0.989</td></tr>
+          <tr class="is-ours"><td>Vistral (Ours)</td><td class="b">15.77</td><td class="b">0.498</td><td class="b">0.463</td><td class="b">0.897</td><td class="u">152.30</td><td class="b">0.167</td><td>0.263</td><td class="u">450.30</td><td>0.976</td><td>0.990</td><td class="b">0.998</td></tr>
         </tbody>
       </table>
     </div>
     <p class="table-note">
-      <strong style="color:var(--ink)">Table 1.</strong> Best per column in <strong>bold</strong>, second-best
-      <u>underlined</u>. Vistral leads on per-frame fidelity (PSNR, LPIPS) in both scenarios; EgoX — a
-      strong non-streaming, fixed-clip baseline — leads on FVD and Dynamic Degree.
+      <strong style="color:var(--ink)">Table 1.</strong> Best in <strong>bold</strong>, second best
+      <u>underlined</u>. Baseline numbers are from EgoX, which fine-tunes TrajectoryCrafter, Wan Fun Control
+      and Wan VACE on the same data. Wan VACE scores highest on temporal stability because its outputs are
+      nearly static. TF: Temporal Flickering, MS: Motion Smoothness, DD: Dynamic Degree.
+    </p>
+
+    <h3 style="margin-top:36px;">30-second roll-outs on unseen scenes</h3>
+    <div class="results-table-wrap">
+      <table class="results-table compact">
+        <thead>
+          <tr><th>Metric</th><th>EgoX-AR</th><th>WanFun</th><th>TrajCrafter</th><th>ReCamMaster</th><th>WorldWander</th><th>WanVACE</th><th>Vistral (Ours)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Ego conditioning</td><td>&#10007;</td><td>&#10003;</td><td>&#10007;</td><td>&#10007;</td><td>&#10007;</td><td>&#10003;</td><td>&#10003;</td></tr>
+          <tr class="group-row"><td colspan="8">Visual quality</td></tr>
+          <tr><td>DreamSim&nbsp;&darr;</td><td class="u">0.344</td><td>0.562</td><td>0.480</td><td>0.465</td><td>0.533</td><td>0.628</td><td class="b">0.208</td></tr>
+          <tr><td>FID&nbsp;&darr;</td><td class="u">102.3</td><td>183.2</td><td>149.9</td><td>153.0</td><td>176.8</td><td>200.0</td><td class="b">69.2</td></tr>
+          <tr class="group-row"><td colspan="8">Scene geometry</td></tr>
+          <tr><td>Depth AbsRel&nbsp;&darr;</td><td>0.250</td><td>0.252</td><td>0.279</td><td>0.258</td><td class="u">0.228</td><td>0.238</td><td class="b">0.158</td></tr>
+          <tr><td>Depth RMSE&nbsp;&darr;</td><td>0.565</td><td class="u">0.526</td><td>0.628</td><td>0.607</td><td>0.554</td><td>0.583</td><td class="b">0.451</td></tr>
+          <tr><td>Depth SILog&nbsp;&darr;</td><td>28.1</td><td>28.8</td><td>30.5</td><td>28.5</td><td class="u">26.0</td><td>27.3</td><td class="b">21.9</td></tr>
+          <tr><td>Depth &delta;<sub>1</sub>&nbsp;&uarr;</td><td>0.655</td><td class="u">0.668</td><td>0.625</td><td>0.634</td><td>0.650</td><td>0.660</td><td class="b">0.809</td></tr>
+          <tr><td>Normal (&deg;)&nbsp;&darr;</td><td>56.4</td><td>54.1</td><td>64.8</td><td>64.0</td><td>65.0</td><td class="u">53.6</td><td class="b">45.9</td></tr>
+          <tr class="group-row"><td colspan="8">Camera motion</td></tr>
+          <tr><td>ATE&nbsp;&darr;</td><td class="u">0.167</td><td>0.172</td><td>0.173</td><td>0.174</td><td>0.187</td><td>0.168</td><td class="b">0.144</td></tr>
+          <tr><td>FDE&nbsp;&darr;</td><td>0.137</td><td>0.132</td><td>0.132</td><td>0.130</td><td class="b">0.097</td><td class="u">0.116</td><td>0.163</td></tr>
+          <tr><td>RPE<sub>t</sub>&nbsp;&darr;</td><td class="u">0.027</td><td class="u">0.027</td><td>0.028</td><td>0.028</td><td>0.032</td><td class="u">0.027</td><td class="b">0.023</td></tr>
+          <tr><td>RotErr (&deg;)&nbsp;&darr;</td><td>1.002</td><td class="u">0.893</td><td>2.800</td><td>1.630</td><td>2.132</td><td>1.172</td><td class="b">0.699</td></tr>
+          <tr class="group-row"><td colspan="8">Exo&rarr;ego transfer</td></tr>
+          <tr><td>Transfer-correct (%)&nbsp;&uarr;</td><td>66.4</td><td class="u">68.1</td><td>64.1</td><td>65.4</td><td>67.2</td><td>67.7</td><td class="b">76.2</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="table-note">
+      <strong style="color:var(--ink)">Table 2.</strong> All methods on the full set of unseen clips. Geometry
+      and camera metrics compare each generation with Pi3 reconstructions of the ground-truth egocentric video
+      after Sim(3) alignment, so they measure consistency with that reconstruction rather than metric accuracy.
+      Depth and normal errors are medians; all other metrics are means.
+    </p>
+
+    <h3 style="margin-top:36px;">Ablation: what the exocentric grounding contributes</h3>
+    <div class="results-table-wrap">
+      <table class="results-table compact">
+        <thead>
+          <tr><th>Variant</th><th>LPIPS&nbsp;&darr;</th><th>PSNR&nbsp;&uarr;</th><th>SSIM&nbsp;&uarr;</th><th>DreamSim&nbsp;&darr;</th><th>AbsRel&nbsp;&darr;</th><th>FID&nbsp;&darr;</th><th>EPE3D&nbsp;&darr;</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Helios w/o exo</td><td>0.522</td><td>13.93</td><td>0.284</td><td>0.286</td><td class="u">0.186</td><td>87.8</td><td>2.683</td></tr>
+          <tr><td>Raw exo</td><td>0.523</td><td>13.92</td><td>0.298</td><td class="u">0.243</td><td>0.194</td><td>95.8</td><td>78.68&dagger;</td></tr>
+          <tr><td>Chunk 0 only</td><td class="u">0.499</td><td class="u">14.47</td><td class="u">0.306</td><td>0.267</td><td class="u">0.186</td><td class="u">82.8</td><td class="u">2.017</td></tr>
+          <tr class="is-ours"><td>Full</td><td class="b">0.441</td><td class="b">15.01</td><td class="b">0.324</td><td class="b">0.208</td><td class="b">0.158</td><td class="b">69.2</td><td class="b">1.259</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="table-note">
+      <strong style="color:var(--ink)">Table 3.</strong> Controlled conditioning ablation on the same backbone;
+      all variants share the backbone, training and roll-out protocol. Raw exo: raw exocentric frames in the
+      history instead of the rendering. Chunk 0 only: rendering only in the first chunk.
+      &dagger;EPE3D diverges because the geometry is inconsistent.
     </p>
 
     <figure class="method-figure" style="border-top:0; padding-top:0;">
       <img src="./static/figures/ablation_studies.jpg"
-           alt="Ablation grid: rows GT, Warp, Helios, Helios-1shot, No sink, Ours; columns t=0s to t=27s across a 30s bike-repair clip. Helios and Helios-1shot collapse into severe color drift and artifacts within seconds; No sink diverges later in the clip; Ours stays close to GT throughout.">
+           alt="Ablation over a 30-second bike-repair clip: GT, the rendered prior, Helios, Helios-1shot, No sink, and Ours. Variants without the streaming components drift within seconds; Ours stays close to GT.">
       <figcaption>
-        <strong>Figure 2.</strong> Ablation over a 30&thinsp;s clip: GT, the warp prior, the base backbone
-        without fine-tuning (Helios), a one-shot variant (Helios-1shot), our model without sink /
-        recent-history augmentation (No sink), and the full model (Ours). Without streaming components,
-        generation drifts sharply within seconds; Ours stays close to GT throughout — confirming the sink
-        + recent-history augmentation is what suppresses autoregressive drift.
+        <strong>Streaming components.</strong> Over a 30&thinsp;s clip: ground truth, the rendered prior, the
+        backbone without fine-tuning (Helios), a one-shot LoRA (Helios-1shot), the model without the sink and
+        recent-history augmentation (No sink), and the full model. Without the streaming components,
+        generation drifts within seconds; the full model stays close to the ground truth.
       </figcaption>
     </figure>
 
-    <figure class="case-quad-figure">
-      <div class="case-quad">
-        <div class="case-quad-item">
-          <video src="static/figures/case_indiana_bike/exo_gt.mp4" muted loop playsinline autoplay preload="none"></video>
-          <p>Exo GT<span>third-person input</span></p>
-        </div>
-        <div class="case-quad-item">
-          <video src="static/figures/case_indiana_bike/warp.mp4" muted loop playsinline autoplay preload="none"></video>
-          <p>Warp<span>cross-view pseudo-history</span></p>
-        </div>
-        <div class="case-quad-item">
-          <video src="static/figures/case_indiana_bike/ego_gt.mp4" muted loop playsinline autoplay preload="none"></video>
-          <p>Ego GT<span>ground-truth first-person</span></p>
-        </div>
-        <div class="case-quad-item">
-          <video src="static/figures/case_indiana_bike/generated.mp4" muted loop playsinline autoplay preload="none"></video>
-          <p>Generated<span>Vistral output</span></p>
-        </div>
-      </div>
-      <figcaption>
-        <strong>Case study — indiana_bike_01_2 (cam04).</strong> The same 30&thinsp;s window shown from all
-        four sides: what Vistral generates, the real egocentric recording, the exocentric input it was
-        generated from, and the sparse geometric warp that conditions generation. The warp is holey and
-        low-fidelity by construction (Sec.&nbsp;4.1) — the generative prior fills the rest, closely
-        matching Ego GT.
-      </figcaption>
-    </figure>
-
-    <div class="compare-highlight" id="egox">
-      <div class="compare-copy">
-        <p class="section-label">Design comparison</p>
-        <h3>Vistral vs. EgoX: keeping the fisheye.</h3>
-        <p>
-          Same Ego-Exo4D Aria data, opposite preprocessing. EgoX (Kang, Kim, Kim, Park, Hyung &amp; Choo,
-          CVPR 2026) rectifies the native fisheye feed into a synthetic pinhole camera; Vistral keeps the
-          fisheye end-to-end, trading harder warp geometry for full FOV — mitigated since the LoRA trains
-          directly on fisheye video.
-        </p>
-      </div>
-      <div>
-        <div class="compare-grid">
-          <div class="cond ours">
-            <span>Vistral (ours)</span>
-            <ul>
-              <li><strong>Native fisheye</strong> (Kannala&ndash;Brandt)</li>
-              <li>448&times;448, full FOV (square)</li>
-              <li>Online cross-view warp, re-rasterized every chunk</li>
-              <li>Helios (distilled), streaming AR</li>
-            </ul>
-          </div>
-          <div class="compare-divider">
-            <strong>&harr;</strong>
-            <span>opposite choice</span>
-          </div>
-          <div class="cond">
-            <span>EgoX</span>
-            <ul>
-              <li>Rectified pinhole (virtual camera)</li>
-              <li>448&times;448, cropped FOV (rectified pinhole)</li>
-              <li>Pre-generated <code>ego_Prior.mp4</code></li>
-              <li>Wan2.1-I2V-14B, fixed 49-frame window</li>
-            </ul>
-          </div>
-        </div>
-        <p class="compare-caveat">
-          Table&nbsp;1 already scores both on the same splits — this panel is about <em>why</em> they differ.
-          Rectifying to pinhole discards FOV at the edges of Aria's ~110&deg;+ fisheye, exactly where
-          hands and near-field content live.
-        </p>
-      </div>
+    <div class="stat-strip" aria-label="Efficiency">
+      <div><b>1.7&nbsp;min</b><span>per 30&thinsp;s clip on one H100, geometry cached</span></div>
+      <div><b>3.18&times;</b><span>speed-up for 30&thinsp;s clips from the reusable 3D cache</span></div>
+      <div><b>3.7&nbsp;min</b><span>Pi3X reconstruction alone, paid once per video</span></div>
+      <div><b>LoRA only</b><span>VAE, patch embedding and backbone stay frozen</span></div>
     </div>
+  </section>
+
+<div class="section-divider" aria-hidden="true"></div>
+
+  <!-- =============== 8-METHOD COMPARISON (from supplementary page) =============== -->
+  <section class="section on-paper sp" id="comparison">
+    <div class="section-intro">
+      <div>
+        <p class="section-label">Baseline comparison</p>
+        <h2>Fourteen 30-second roll-outs, seven methods, in sync.</h2>
+      </div>
+      <p>
+        Each example is one synchronized clip tiled 2&times;4: <b>Ground truth</b> &middot; <b>Vistral (ours)</b>
+        &middot; EgoX &middot; WorldWander / Wan Fun &middot; Wan VACE &middot; TrajectoryCrafter &middot;
+        ReCamMaster (panel labels burned in). Pick an example from the tabs.
+      </p>
+    </div>
+    <div class="card player" id="P3"></div>
+    <p class="hint">Click a player, then press <kbd>Space</kbd> to play or pause and <kbd>&larr;</kbd>/<kbd>&rarr;</kbd> to step one frame.</p>
   </section>
 
 <div class="section-divider" aria-hidden="true"></div>
@@ -308,11 +436,12 @@
     <div class="results-header">
       <div class="results-heading">
         <p class="section-label">Video wall</p>
-        <h2>33 streaming rollouts, cooking &amp; cycling.</h2>
+        <h2>56 30-second roll-outs on unseen scenes.</h2>
         <p>
-          Every clip is genuinely fisheye, generated end-to-end from a single exocentric video and a
-          target head-camera trajectory — kitchen and bike-repair scenes across ten Ego-Exo4D capture
-          sites. Scroll a card into view to play.
+          Each generated from a single exocentric video, the first egocentric frame and a target head-camera
+          trajectory, on Ego-Exo4D scenes excluded from training (cooking, omelet and bike repair).
+          These are the 30-second roll-outs evaluated in Table&nbsp;2, ordered by DreamSim to the ground truth
+          (best first). Scroll a card into view to play.
         </p>
       </div>
       <div class="result-tabs" id="demoFilters" role="group" aria-label="Filter by domain"></div>
@@ -325,7 +454,18 @@
     <div class="demo-wall-toggle-wrap">
       <button type="button" class="filter-chip demo-wall-toggle" id="demoWallToggle">Show all videos</button>
     </div>
-    <p class="legend-key">Each card: <span>top-left</span> exo input &middot; <span>top-right</span> warp prior (holes = unobserved) &middot; <span>bottom-left</span> Vistral (ours) &middot; <span>bottom-right</span> ground truth</p>
+    <p class="legend-key">Each card: <span>top-left</span> exo input &middot; <span>top-right</span> rendered prior (holes = unobserved) &middot; <span>bottom-left</span> Vistral (ours) &middot; <span>bottom-right</span> ground truth</p>
+
+    <div class="results-header seen-header">
+      <div class="results-heading">
+        <h3>30-second roll-outs on seen scenes</h3>
+        <p>
+          Held-out test clips from the Seen split of EgoX: the same activities and sites as training, but clips
+          never used for training (health care, cooking and music). These roll-outs are not part of Table&nbsp;2.
+        </p>
+      </div>
+    </div>
+    <div class="demo-wall" id="demoGridSeen" aria-live="polite"></div>
   </section>
 
 <div class="section-divider" aria-hidden="true"></div>
@@ -334,62 +474,194 @@
   <section class="section on-paper" id="bibtex">
     <div class="section-intro">
       <div>
-        <p class="section-label">Cite &amp; acknowledge</p>
-        <h2>BibTeX and acknowledgements.</h2>
+        <p class="section-label">Cite</p>
+        <h2>BibTeX</h2>
       </div>
-      <p>Vistral builds on Helios, Warp-as-History, Pi3, and the Ego-Exo4D dataset.</p>
+      <p>Vistral builds on Helios, Warp-as-History, Pi3 / Pi3X and the Ego-Exo4D dataset.</p>
     </div>
 
-    <pre class="code-block" style="margin-top:36px;"><code>@misc{chen2026vistral,
-  title  = {Vistral: Warp-Guided Streaming Exo-to-Ego Video Synthesis},
-  author = {Chen, Yunyi},
-  year   = {2026},
-  note   = {VITA Lab, EPFL},
-  url    = {https://github.com/C-Yunyi/Vistral}
+    <pre class="code-block" style="margin-top:36px;"><code>@article{chen2026vistral,
+  title   = {Vistral: Streaming Egocentric Video Generation Grounded in Exocentric 3D},
+  author  = {Chen, Yunyi and Gao, Yang and Li, Wuyang and Chou, Yu-Cheng and Wang, Xingrui and
+             Wang, Jiahao and Zheng, Jinghao and Jiang, Shengze and Alahi, Alexandre},
+  journal = {arXiv preprint arXiv:2612.03175},
+  year    = {2026}
 }</code></pre>
 
     <ul class="ack-list" id="ack">
-      <li>
-        <strong>Helios</strong> — the distilled autoregressive video-diffusion transformer used as the
-        frozen generative backbone.
-      </li>
-      <li>
-        <strong>Warp-as-History</strong> — the warp-as-conditioning mechanism this work adapts to the
-        cross-view, long-horizon exo&rarr;ego streaming setting.
-        <pre class="code-block"><code>@misc{wang2026warpashistory,
-  title  = {Warp-as-History: Generalizable Camera-Controlled Video Generation from One Training Video},
-  author = {Wang, Yifan and He, Tong},
-  journal= {arXiv preprint arXiv:2605.15182},
-  year   = {2026}
-}</code></pre>
-      </li>
-      <li>
-        <strong><a href="https://github.com/yyfz/Pi3" target="_blank">Pi3X / &pi;3</a></strong> — feed-forward
-        geometry estimation used for the exocentric 3D lift.
-        <pre class="code-block"><code>@article{wang2025pi3,
-  title   = {$\pi^3$: Scalable Permutation-Equivariant Visual Geometry Learning},
-  author  = {Wang, Yifan and Zhou, Jianjun and Zhu, Haoyi and Chang, Wenzheng and Zhou, Yang and Li, Zizun and Chen, Junyi and Pang, Jiangmiao and Shen, Chunhua and He, Tong},
-  journal = {arXiv e-prints},
-  pages   = {arXiv:2507},
-  year    = {2025}
-}</code></pre>
-      </li>
-      <li>
-        <strong><a href="https://ego-exo4d-data.org/" target="_blank">Ego-Exo4D</a></strong> — the
-        paired egocentric/exocentric video dataset used for training and evaluation.
-      </li>
+      <li><strong><a href="https://github.com/PKU-YuanGroup/Helios" target="_blank">Helios</a></strong> &mdash; the distilled autoregressive video diffusion model used as the frozen backbone.</li>
+      <li><strong><a href="https://github.com/yyfz/Warp-as-History" target="_blank">Warp-as-History</a></strong> &mdash; the history-pathway conditioning that the frame-aligned grounded history builds on.</li>
+      <li><strong><a href="https://github.com/yyfz/Pi3" target="_blank">Pi3 / Pi3X</a></strong> &mdash; feed-forward geometry used to build the exocentric 3D scene cache and for the geometry metrics.</li>
+      <li><strong><a href="https://ego-exo4d-data.org/" target="_blank">Ego-Exo4D</a></strong> &mdash; paired egocentric/exocentric video used for training and evaluation, with the EgoX split and captions.</li>
     </ul>
   </section>
 
 <div class="section-divider" aria-hidden="true"></div>
 
-
 </main>
 
 <footer class="site-footer">
-  <span><strong>Vistral</strong> &middot; VITA Lab, EPFL</span>
+  <span><strong>Vistral</strong> &middot; Eindhoven University of Technology &middot; EPFL &middot; Johns Hopkins University</span>
 </footer>
 
-<script defer src="./static/js/gallery.js?v=19"></script>
+<script defer src="./static/js/gallery.js?v=21"></script>
+<script>
+/* Synchronized multi-video player, reused from the Vistral supplementary page. */
+const FPS = 16;
+const SUPP = "static/supp/";
+const EXAMPLES = [
+  {title:"Omelet", sub:"objects outside the first frame",
+   desc:"The paper towel roll, the knife stand and the bowl are not visible in the first egocentric frame but are observed by the exocentric camera. Vistral generates them where they are; without exocentric input, the roll becomes a cup, the bowl turns gray and the knife stand is missing.",
+   tiles:[
+     {key:"exo",   label:"Exocentric input", cls:"exo",  src:SUPP+"videos/omelet_exo.mp4"},
+     {key:"gt",    label:"Ground truth",     cls:"gt",   src:SUPP+"videos/omelet_gt.mp4"},
+     {key:"ours",  label:"Vistral (ours)",   cls:"ours", src:SUPP+"videos/omelet_ours.mp4"},
+     {key:"noexo", label:"w/o exo",          cls:"base", src:SUPP+"videos/omelet_noexo.mp4"}],
+   events:[{t:15.4,label:"teaser frame",color:"#FF0000"},{t:19.9,label:"teaser frame",color:"#C2160C"},{t:24.3,label:"teaser frame",color:"#d98a3c"},{t:28.8,label:"teaser frame",color:"#E2A400"}],
+   cols:4},
+  {title:"Cooking", sub:"stove and counter",
+   desc:"The stove and the utensils on the counter are not in the first egocentric frame. Vistral keeps the counter layout of the real kitchen throughout the roll-out.",
+   tiles:[
+     {key:"exo",  label:"Exocentric input", cls:"exo",  src:SUPP+"videos/cooking_exo.mp4"},
+     {key:"gt",   label:"Ground truth",     cls:"gt",   src:SUPP+"videos/cooking_gt.mp4"},
+     {key:"ours", label:"Vistral (ours)",   cls:"ours", src:SUPP+"videos/cooking_ours.mp4"}],
+   events:[{t:6,label:"qualitative frame",color:"#FF0000"}],
+   cols:3}
+];
+const CF_EXAMPLES = [
+  {title:"Gas stove removed", sub:"cooking scene",
+   desc:"Top: the exocentric input as given, and with the gas stove removed. Bottom: the roll-outs generated from each input by the same model, with the ground truth for reference.",
+   tiles:[
+     {key:"gt",      label:"Ground truth",                    cls:"gt",   src:SUPP+"videos/cooking_gt.mp4"},
+     {key:"ours",    label:"Vistral, original exo input",     cls:"ours", src:SUPP+"videos/cooking_ours.mp4"},
+     {key:"removed", label:"Vistral, stove removed from exo", cls:"base", src:SUPP+"videos/cooking_removed.mp4"}],
+   stills:[
+     {label:"Exocentric input (original)", cls:"exo", src:SUPP+"videos/cooking_exo.mp4", video:true},
+     {label:"Exocentric input, stove removed", cls:"base", img:SUPP+"images/cooking_exo_edited.jpg"}],
+   events:[{t:6,label:"stove in view",color:"#FF0000"},{t:15,label:"edit frame",color:"#d98a3c"},{t:27,label:"edit frame",color:"#E2A400"}],
+   cols:3}
+];
+const G = (title, sub, src) => ({
+  title, sub,
+  desc:"Tiled 2×4: Ground truth · Vistral (ours) · EgoX · WorldWander / Wan Fun · Wan VACE · TrajectoryCrafter · ReCamMaster. 1× speed, 30 s.",
+  tiles:[{key:"grid", label:"", cls:"base", src:SUPP+src}], events:[], cols:1});
+const PICKED_EXAMPLES = [
+  G("Biking A","unseen take","videos/picked_01.mp4"), G("Biking B","unseen take","videos/picked_02.mp4"),
+  G("Omelet","unseen take","videos/picked_03.mp4"), G("Cooking A","unseen take","videos/picked_04.mp4"),
+  G("Biking C","unseen take","videos/picked_05.mp4"), G("PCR test","seen take, held-out clip","videos/picked_06.mp4"),
+  G("CPR A","seen take, held-out clip","videos/picked_07.mp4"), G("Cooking B","seen take, held-out clip","videos/picked_08.mp4"),
+  G("Cooking C","seen take, held-out clip","videos/picked_09.mp4"), G("Covid test A","seen take, held-out clip","videos/picked_10.mp4"),
+  G("Covid test B","seen take, held-out clip","videos/picked_11.mp4"), G("Cooking D","seen take, held-out clip","videos/picked_12.mp4"),
+  G("CPR B","seen take, held-out clip","videos/picked_13.mp4"), G("Music","seen take, held-out clip","videos/picked_14.mp4")
+];
+
+const el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; };
+const mkVideo = src => { const v = el("video"); v.src = src; v.muted = true; v.playsInline = true; v.preload = "metadata"; v.setAttribute("playsinline","");
+  v.poster = src.replace("/videos/","/posters/").replace(".mp4",".jpg");
+  v.addEventListener("loadeddata", () => { if (v.currentTime === 0) v.currentTime = 0.001; }, {once:true}); return v; };
+let activePlayer = null;
+
+function Player(root, examples){
+  const P = {root, examples, i:0, V:{}, playing:false, raf:0};
+  root.innerHTML = "";
+  const tabs = el("div","ex-tabs"); root.append(tabs);
+  const desc = el("p","ex-desc"); root.append(desc);
+  const stills = el("div","cf-top"); root.append(stills);
+  const stage = el("div"); root.append(stage);
+  const tl = el("div","tl");
+  tl.innerHTML = `<div class="tl-top"><button class="play" aria-label="Play or pause">&#9654;</button><button class="ctl b1">&minus;1 frame</button><button class="ctl f1">+1 frame</button>
+    <select class="ctl spd" aria-label="Speed"><option value="0.5">0.5&times;</option><option value="1" selected>1&times;</option><option value="2">2&times;</option></select>
+    <label class="ctl"><input type="checkbox" class="loop" checked> loop</label><span class="clock"></span></div>
+    <div class="track"><div class="rail"></div><div class="prog"></div><div class="evs"></div><div class="head"></div><div class="ticks"></div></div>
+    <div class="events"></div>`;
+  root.append(tl);
+  const q = s => tl.querySelector(s);
+  examples.forEach((e, i) => { const b = el("button","ex-tab"); b.innerHTML = "<span></span><small></small>";
+    b.firstChild.textContent = e.title; b.lastChild.textContent = e.sub || ""; b.onclick = () => load(i); tabs.append(b); });
+  if (examples.length < 2) tabs.style.display = "none";
+
+  const vids = () => Object.values(P.V);
+  const master = () => vids()[0];
+  const dur = () => Math.min(...vids().map(v => v.duration || Infinity));
+  function draw(){
+    const m = master(); if (!m) return; const t = m.currentTime, d = dur(); if (!isFinite(d)) return;
+    const p = 100 * t / d; q(".prog").style.width = p + "%"; q(".head").style.left = p + "%";
+    q(".clock").innerHTML = `<b>${t.toFixed(2)} s</b> &middot; frame ${Math.round(t * FPS)} / ${Math.round(d * FPS)}`;
+    const ex = examples[P.i]; const near = (ex.events || []).find(e => Math.abs(t - e.t) < 0.8);
+    root.querySelectorAll(".tag").forEach(g => { g.classList.toggle("show", !!near); g.textContent = near ? near.label : ""; });
+  }
+  function seek(t){ const d = dur(); if (isFinite(d)) t = Math.min(t, d - 0.5 / FPS); t = Math.max(0, t); vids().forEach(v => v.currentTime = t); draw(); }
+  function tick(){ const vs = vids(), t = vs[0].currentTime;
+    vs.slice(1).forEach(v => { if (Math.abs(v.currentTime - t) > 1.5 / FPS) v.currentTime = t; });
+    draw(); if (P.playing) P.raf = requestAnimationFrame(tick); }
+  function play(){ activePlayer = P; const vs = vids(), t = vs[0].currentTime, r = parseFloat(q(".spd").value);
+    vs.forEach(v => { v.preload = "auto"; v.playbackRate = r; v.currentTime = t; });
+    Promise.all(vs.map(v => v.play().catch(() => {}))).then(() => { P.playing = true; q(".play").innerHTML = "&#10073;&#10073;"; cancelAnimationFrame(P.raf); tick(); }); }
+  function pause(){ vids().forEach(v => v.pause()); P.playing = false; q(".play").innerHTML = "&#9654;"; cancelAnimationFrame(P.raf); if (master()) seek(master().currentTime); }
+  P.toggle = () => P.playing ? pause() : play();
+  P.step = k => { activePlayer = P; if (P.playing) pause(); seek(master().currentTime + k / FPS); };
+  const jump = t => { activePlayer = P; if (P.playing) pause(); seek(t); };
+  function onEnded(){ if (q(".loop").checked && P.playing) { seek(0); play(); } else pause(); }
+
+  function buildTimeline(){
+    const d = dur(); if (!isFinite(d)) return; const ex = examples[P.i];
+    const evs = q(".evs"), btns = tl.querySelector(".events"), ticks = q(".ticks");
+    evs.innerHTML = ""; btns.innerHTML = ""; ticks.innerHTML = "";
+    for (let s = 0; s <= d; s += 5) { const sp = el("span"); sp.textContent = s + " s"; sp.style.left = (100 * s / d) + "%"; ticks.append(sp); }
+    (ex.events || []).forEach(e => {
+      const m = el("div","ev","<i></i>"); m.style.left = (100 * e.t / d) + "%"; m.style.color = e.color; m.firstChild.style.background = e.color;
+      m.title = e.label + " (" + e.t.toFixed(1) + " s)"; m.onclick = ev => { ev.stopPropagation(); jump(e.t); }; evs.append(m);
+      const b = el("button","evbtn","<i></i><span></span>"); b.firstChild.style.background = e.color;
+      b.lastChild.textContent = e.t.toFixed(1) + " s · " + e.label; b.onclick = () => jump(e.t); btns.append(b);
+    });
+    draw();
+  }
+  q(".track").addEventListener("click", e => { const r = q(".track").getBoundingClientRect(); jump((e.clientX - r.left) / r.width * dur()); });
+  q(".play").onclick = P.toggle; q(".b1").onclick = () => P.step(-1); q(".f1").onclick = () => P.step(1);
+  q(".spd").onchange = e => vids().forEach(v => v.playbackRate = parseFloat(e.target.value));
+
+  function buildGrid(){
+    const ex = examples[P.i]; stage.innerHTML = ""; P.V = {};
+    const g = el("div","grid n" + (ex.cols || ex.tiles.length)); stage.append(g);
+    ex.tiles.forEach(T => {
+      const tile = el("div","tile" + (T.cls === "ours" ? " ours" : ""));
+      const v = mkVideo(T.src); v.addEventListener("click", P.toggle);
+      tile.append(v);
+      if (T.label) { const l = el("span","lbl " + T.cls); l.textContent = T.label; tile.append(l); }
+      tile.append(el("span","tag")); g.append(tile); P.V[T.key] = v;
+    });
+    stills.innerHTML = ""; stills.style.display = ex.stills ? "" : "none";
+    (ex.stills || []).forEach(S => {
+      const tile = el("div","tile"); let m;
+      if (S.video) { m = mkVideo(S.src); m.addEventListener("click", P.toggle); P.V["still_" + S.label] = m; }
+      else { m = el("img"); m.src = S.img; m.alt = S.label; }
+      const l = el("span","lbl " + S.cls); l.textContent = S.label; tile.append(m, l); stills.append(tile);
+    });
+    const first = Object.values(P.V)[0]; first.addEventListener("ended", onEnded);
+    let ready = 0; const n = Object.values(P.V).length;
+    Object.values(P.V).forEach(v => v.addEventListener("loadedmetadata", () => { if (++ready === n) buildTimeline(); }));
+  }
+  function load(i){
+    if (P.playing) pause(); P.i = i;
+    tabs.querySelectorAll(".ex-tab").forEach((b, j) => b.classList.toggle("on", j === i));
+    desc.textContent = examples[i].desc || "";
+    buildGrid();
+  }
+  window.addEventListener("resize", () => buildTimeline());
+  root.addEventListener("pointerdown", () => { activePlayer = P; });
+  load(0);
+  return P;
+}
+
+Player(document.getElementById("P1"), EXAMPLES);
+Player(document.getElementById("P2"), CF_EXAMPLES);
+Player(document.getElementById("P3"), PICKED_EXAMPLES);
+document.addEventListener("keydown", e => {
+  if (["INPUT","SELECT","TEXTAREA","BUTTON"].includes(e.target.tagName) || !activePlayer) return;
+  if (e.code === "Space") { e.preventDefault(); activePlayer.toggle(); }
+  else if (e.key === "ArrowRight") { e.preventDefault(); activePlayer.step(1); }
+  else if (e.key === "ArrowLeft") { e.preventDefault(); activePlayer.step(-1); }
+});
+</script>
 </body>
 </html>

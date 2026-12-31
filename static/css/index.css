@@ -295,14 +295,14 @@ h1.wordmark svg {
 
 .pipeline {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0,1fr));
+  grid-template-columns: repeat(5, minmax(0,1fr));
   margin: 52px 0 0;
   padding: 0;
   border-top: 2px solid var(--ink);
   list-style: none;
 }
-.pipeline li { position: relative; min-height: 150px; padding: 18px 22px 16px 0; }
-.pipeline li + li { padding-left: 22px; border-left: 1px solid var(--line); }
+.pipeline li { position: relative; min-height: 150px; padding: 18px 18px 16px 0; }
+.pipeline li + li { padding-left: 18px; border-left: 1px solid var(--line); }
 .pipeline-index { display: block; margin-bottom: 24px; color: var(--red); font-size: 12px; font-weight: 800; }
 .pipeline strong { display: block; font-size: 16px; }
 .pipeline small { display: block; margin-top: 6px; color: var(--muted); font-size: 13px; line-height: 1.5; }
@@ -734,6 +734,8 @@ h1.wordmark svg {
   .section-intro { grid-template-columns: 1fr; gap: 20px; }
   .pipeline { grid-template-columns: repeat(2, minmax(0,1fr)); }
   .pipeline li:nth-child(2n+1) { border-left: 0; padding-left: 0; }
+  .pipeline li:nth-child(n+3) { border-top: 1px solid var(--line); }
+  .pipeline li:last-child:nth-child(odd) { grid-column: 1 / -1; min-height: 0; }
   .two-col-callout { grid-template-columns: 1fr; gap: 24px; }
   .compare-highlight { grid-template-columns: 1fr; gap: 24px; }
   .metric-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }

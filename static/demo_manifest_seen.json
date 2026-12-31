@@ -1,0 +1,83 @@
+[
+ {
+  "id": "nus_cpr_08_1__cam01__fs877",
+  "take": "nus_cpr_08_1",
+  "cam": "cam01",
+  "domain": "health",
+  "split": "seen",
+  "video": "static/wall_seen9/nus_cpr_08_1__cam01__fs877/composite.mp4",
+  "poster": "static/wall_seen9/nus_cpr_08_1__cam01__fs877/poster.jpg"
+ },
+ {
+  "id": "sfu_covid_009_2__cam02__fs1000",
+  "take": "sfu_covid_009_2",
+  "cam": "cam02",
+  "domain": "health",
+  "split": "seen",
+  "video": "static/wall_seen9/sfu_covid_009_2__cam02__fs1000/composite.mp4",
+  "poster": "static/wall_seen9/sfu_covid_009_2__cam02__fs1000/poster.jpg"
+ },
+ {
+  "id": "sfu_covid_009_4__cam02__fs2000",
+  "take": "sfu_covid_009_4",
+  "cam": "cam02",
+  "domain": "health",
+  "split": "seen",
+  "video": "static/wall_seen9/sfu_covid_009_4__cam02__fs2000/composite.mp4",
+  "poster": "static/wall_seen9/sfu_covid_009_4__cam02__fs2000/poster.jpg"
+ },
+ {
+  "id": "utokyo_cpr_2005_36_2__cam02__fs1000",
+  "take": "utokyo_cpr_2005_36_2",
+  "cam": "cam02",
+  "domain": "health",
+  "split": "seen",
+  "video": "static/wall_seen9/utokyo_cpr_2005_36_2__cam02__fs1000/composite.mp4",
+  "poster": "static/wall_seen9/utokyo_cpr_2005_36_2__cam02__fs1000/poster.jpg"
+ },
+ {
+  "id": "utokyo_pcr_2001_38_6__cam01__fs877",
+  "take": "utokyo_pcr_2001_38_6",
+  "cam": "cam01",
+  "domain": "health",
+  "split": "seen",
+  "video": "static/wall_seen9/utokyo_pcr_2001_38_6__cam01__fs877/composite.mp4",
+  "poster": "static/wall_seen9/utokyo_pcr_2001_38_6__cam01__fs877/poster.jpg"
+ },
+ {
+  "id": "sfu_cooking_009_3__cam04__fs2451",
+  "take": "sfu_cooking_009_3",
+  "cam": "cam04",
+  "domain": "cooking",
+  "split": "seen",
+  "video": "static/wall_seen9/sfu_cooking_009_3__cam04__fs2451/composite.mp4",
+  "poster": "static/wall_seen9/sfu_cooking_009_3__cam04__fs2451/poster.jpg"
+ },
+ {
+  "id": "uniandes_cooking_003_6__cam04__fs2000",
+  "take": "uniandes_cooking_003_6",
+  "cam": "cam04",
+  "domain": "cooking",
+  "split": "seen",
+  "video": "static/wall_seen9/uniandes_cooking_003_6__cam04__fs2000/composite.mp4",
+  "poster": "static/wall_seen9/uniandes_cooking_003_6__cam04__fs2000/poster.jpg"
+ },
+ {
+  "id": "uniandes_cooking_007_4__cam04__fs877",
+  "take": "uniandes_cooking_007_4",
+  "cam": "cam04",
+  "domain": "cooking",
+  "split": "seen",
+  "video": "static/wall_seen9/uniandes_cooking_007_4__cam04__fs877/composite.mp4",
+  "poster": "static/wall_seen9/uniandes_cooking_007_4__cam04__fs877/poster.jpg"
+ },
+ {
+  "id": "indiana_music_09_3__cam04__fs2451",
+  "take": "indiana_music_09_3",
+  "cam": "cam04",
+  "domain": "music",
+  "split": "seen",
+  "video": "static/wall_seen9/indiana_music_09_3__cam04__fs2451/composite.mp4",
+  "poster": "static/wall_seen9/indiana_music_09_3__cam04__fs2451/poster.jpg"
+ }
+]
